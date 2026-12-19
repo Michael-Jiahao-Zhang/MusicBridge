@@ -1,31 +1,20 @@
 import { tr } from "./i18n.mjs";
 import { sleep } from "./apple.mjs";
-const clean = (s) =>
-  String(s || "")
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[\p{P}\p{Z}\s]/gu, "");
+import {
+  normalize as clean,
+  title,
+  sameArtist,
+  distance as duration,
+  version,
+  discover,
+  rank,
+} from "./smart.mjs";
 const recording = (t) =>
   /^[a-z]{2}[a-z0-9]{3}\d{7}$/i.test(t.isrc) ? t.isrc.toUpperCase() : "";
 const catalog = (t) => (/^\d+$/.test(t.cid) ? String(t.cid) : "");
 const playable = (t) => t.type === "songs" && t.playable && catalog(t);
 const tag = (t) => t.rating || "";
-const duration = (a, b) => (a.ms && b.ms ? Math.abs(a.ms - b.ms) : Infinity);
 const isSong = (t) => ["songs", "library-songs"].includes(t.type);
-function version(t) {
-  const s = (t.name || "").toLowerCase();
-  return [
-    /\blive\b|现场|現場|演唱會|演唱会/,
-    /remix|混音/,
-    /acoustic|不插電|不插电/,
-    /remaster|重制|重製/,
-    /instrumental|karaoke|伴奏/,
-    /sped up|slowed|加速|降速/,
-    /radio edit|extended|demo\b/,
-  ]
-    .map((r) => +r.test(s))
-    .join("");
-}
 function compatible(a, b) {
   return (
     tag(a) === tag(b) &&
@@ -41,9 +30,8 @@ export function same(a, b) {
   return (
     (!catalog(a) || !catalog(b)) &&
     clean(a.name) &&
-    clean(a.name) === clean(b.name) &&
-    clean(a.artist) &&
-    clean(a.artist) === clean(b.artist) &&
+    title(a) === title(b) &&
+    sameArtist(a, b) &&
     duration(a, b) <= 1200 &&
     compatible(a, b)
   );
@@ -57,8 +45,8 @@ function resembles(a, b) {
     isSong(b) &&
     !!clean(a.name) &&
     !!clean(a.artist) &&
-    clean(a.name) === clean(b.name) &&
-    clean(a.artist) === clean(b.artist) &&
+    title(a) === title(b) &&
+    sameArtist(a, b) &&
     version(a) === version(b) &&
     tag(a) === tag(b) &&
     duration(a, b) <= 3000
@@ -70,7 +58,7 @@ export function indexOfSongs(tracks = []) {
     return [
       catalog(t) && "c" + catalog(t),
       recording(t) && "i" + recording(t),
-      clean(t.name) && "t" + clean(t.name) + "|" + clean(t.artist),
+      title(t) && "t" + title(t),
     ].filter(Boolean);
   }
   function add(t) {
@@ -110,17 +98,28 @@ export async function enrich(api, sf, tracks, log = () => {}) {
       log(
         tr("recordings", sf.toUpperCase()) + known.size + " / " + tracks.length,
       );
-      const { items } = await api.catalog(sf, { ids: ids.join(",") });
+      const { items } = await api.catalog(sf, {
+        ids: ids.join(","),
+        include: "artists",
+      });
       items.forEach((t) => known.set(t.id, t));
     },
   );
   return tracks.map((t) => {
     const m = known.get(catalog(t));
-    return m ? { ...t, isrc: m.isrc, rating: m.rating, ms: m.ms || t.ms } : t;
+    return m
+      ? {
+          ...t,
+          isrc: m.isrc,
+          artistId: m.artistId,
+          rating: m.rating,
+          ms: m.ms || t.ms,
+        }
+      : t;
   });
 }
 
-export async function match(source, dest, api, sf, log = () => {}) {
+export async function match(source, dest, api, sf, log = () => {}, from) {
   const existing = indexOfSongs(dest);
   const rows = source.map((track) => ({
     track,
@@ -204,6 +203,7 @@ export async function match(source, dest, api, sf, log = () => {}) {
     offer(r, codes.get(recording(r.track)) || [], "ISRC");
     if (r.options.length) r.state = "review";
   }
+  await discover(rows, api, sf, from, log);
   resolve(rows, dest);
   return rows;
 }
@@ -218,7 +218,7 @@ export function reconcile(forward, reverse) {
           (r) =>
             r.state === "exists" &&
             r.pick &&
-            ["Apple", "ISRC"].includes(r.method),
+            ["Apple", "ISRC", "smart"].includes(r.method),
         )
         .map((r) => catalog(r.pick))
         .filter(Boolean),
@@ -264,14 +264,7 @@ export async function candidates(api, sf, track, term) {
     sf,
     term || (track.name + " " + (track.artist || "")).trim(),
   );
-  return result.filter(playable).sort((a, b) => {
-    const score = (t) =>
-      Number(clean(t.artist) === clean(track.artist)) * 4 +
-      Number(clean(t.name) === clean(track.name)) * 5 +
-      Number(compatible(track, t)) * 2 +
-      Number(duration(track, t) < 2000);
-    return score(b) - score(a);
-  });
+  return rank([track], result);
 }
 export function duplicates(tracks, otherRegion = []) {
   const aliases = new Map(

@@ -1,3 +1,4 @@
+import { pairLists, remember } from "./pairs.mjs";
 import { tr, initLanguage, changeLanguage } from "./i18n.mjs";
 import {
   groups,
@@ -62,6 +63,18 @@ const labels = () => ({
 });
 let states = labels();
 let cleanPlan;
+let saved = (await chrome.storage.local.get("pairs")).pairs || [];
+let pairRows = [],
+  batchMode = false;
+const paired = () => pairLists(account("src"), account("dst"), saved);
+const pinned = () =>
+  paired().some(
+    (p) =>
+      p.manual &&
+      p.left.id === $("left").value &&
+      p.right.id === $("right").value,
+  );
+
 let accounts = [],
   plans = [],
   busy = false,
@@ -96,6 +109,8 @@ function status(message = "", error = false) {
 }
 function invalidate() {
   cleanPlan = null;
+  batchMode = false;
+  $("batchPanel").hidden = true;
   $("cleanup").hidden = true;
   revision++;
   plans = [];
@@ -107,6 +122,9 @@ function controls() {
     b = account("dst"),
     left = selected("src", "left"),
     right = selected("dst", "right");
+  $("pair").disabled = !left || !right || !!a?.snapshot;
+  $("pair").textContent = tr(pinned() ? "forgetPair" : "savePair");
+  $("batch").disabled = !b || !!a?.snapshot;
   $("organize").disabled = !left?.editable || !!a?.snapshot;
   $("save").disabled = !left || !!a?.snapshot;
   $("swap").disabled = !a || !b || a.snapshot;
@@ -182,7 +200,12 @@ function fillLists(right) {
           ...lists.map((p) => [p.id, p.name + " · " + p.id.slice(-5)]),
         ]
       : [],
-    right ?? (same.length === 1 ? same[0].id : ""),
+    right ??
+      (account("src")?.snapshot
+        ? same.length === 1
+          ? same[0].id
+          : ""
+        : paired().find((p) => p.left.id === $("left").value)?.right.id || ""),
   );
   $("name").value = name;
   controls();
@@ -305,10 +328,11 @@ function download(name, obj) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 async function read(a, p) {
-  if (a.snapshot) return { tracks: a.tracks };
+  if (a.snapshot) return { tracks: a.tracks, sf: a.sf };
   if ((await a.api.region()) !== a.sf) throw Error(tr("accountChange"));
   const raw = p ? await a.api.tracks(p.id) : [];
   return {
+    sf: a.sf,
     initial: signature(raw),
     tracks: await enrich(a.api, a.sf, raw, status),
   };
@@ -347,13 +371,22 @@ $("file").onchange = () =>
   });
 async function makePlan(source, dest, to, p, name) {
   return {
+    account: to,
+    from: source.sf,
     api: to.api,
     sf: to.sf,
     pid: p?.id,
     name,
     initial: dest.initial,
     dest: dest.tracks,
-    rows: await match(source.tracks, dest.tracks, to.api, to.sf, status),
+    rows: await match(
+      source.tracks,
+      dest.tracks,
+      to.api,
+      to.sf,
+      status,
+      source.sf,
+    ),
   };
 }
 function audit() {
@@ -362,23 +395,35 @@ function audit() {
   el.open = false;
   el.hidden = true;
   if (trial) return;
-  const sides = [
-    [account("src").sf, plans[0].rows.map((r) => r.track)],
-    [plans[0].sf, plans[0].dest],
-  ];
-  const entries = sides.flatMap(([sf, tracks], index) =>
-    duplicates(tracks, sides[1 - index][1]).map((pair) => ({ sf, ...pair })),
-  );
+  const entries = [];
+  for (const plan of plans.filter((p) => !p.reverse)) {
+    const sides = [
+      [plan.from, plan.rows.map((r) => r.track)],
+      [plan.sf, plan.dest],
+    ];
+    entries.push(
+      ...sides.flatMap(([sf, tracks], index) =>
+        duplicates(tracks, sides[1 - index][1]).map((pair) => ({
+          sf,
+          ...pair,
+          list: index ? plan.name : plan.sourceName,
+        })),
+      ),
+    );
+  }
   if (!entries.length) return;
   el.hidden = false;
   el.append(node("summary", tr("audit", entries.length)));
   el.append(node("p", tr("auditHelp")));
-  for (const { sf, track, other, exact } of entries) {
+  for (const { sf, track, other, exact, list } of entries) {
     const row = node("div", "", "song");
     row.append(
       node(
         "span",
-        area(sf) + " · " + (exact ? tr("sameId") : tr("near")),
+        area(sf) +
+          (batchMode ? " · " + list : "") +
+          " · " +
+          (exact ? tr("sameId") : tr("near")),
         "badge",
       ),
       details(other),
@@ -399,13 +444,15 @@ function show(isTrial) {
   status(
     trial
       ? tr("demoHelp")
-      : tr(
-          "done",
-          area(account("src").sf),
-          plans[0].rows.length,
-          area(plans[0].sf),
-          plans[0].dest.length,
-        ),
+      : batchMode
+        ? tr("batchReady", plans.filter((p) => !p.reverse).length)
+        : tr(
+            "done",
+            area(account("src").sf),
+            plans[0].rows.length,
+            area(plans[0].sf),
+            plans[0].dest.length,
+          ),
   );
   audit();
   render();
@@ -422,20 +469,111 @@ $("preview").onclick = () =>
     if (!right && b.lists.some((p) => p.name.trim() === name))
       throw Error(tr("nameExists"));
     status(tr("readingBoth"));
-    const source = await read(a, left),
-      dest = await read(b, right);
-    plans = [await makePlan(source, dest, b, right, name)];
-    if (dest.tracks.length || $("both").checked) {
-      const back = await makePlan(
-        dest,
-        source,
-        a.snapshot ? { ...a, api: b.api } : a,
-        left,
-        left.name,
+    plans = await planPair(a, b, left, right, name, $("both").checked);
+    show(false);
+  });
+async function planPair(a, b, left, right, name, twoWay) {
+  const source = await read(a, left),
+    dest = await read(b, right);
+  const forward = await makePlan(source, dest, b, right, name);
+  forward.sourceName = left.name;
+  const pair = [forward];
+  if (dest.tracks.length || twoWay) {
+    const back = await makePlan(
+      dest,
+      source,
+      a.snapshot ? { ...a, api: b.api } : a,
+      left,
+      left.name,
+    );
+    back.reverse = true;
+    back.sourceName = name;
+    reconcile(forward.rows, back.rows);
+    if (twoWay) pair.push(back);
+  }
+  return pair;
+}
+$("pair").onclick = () =>
+  task(async () => {
+    const a = account("src"),
+      b = account("dst"),
+      left = selected("src", "left"),
+      right = selected("dst", "right");
+    if (!left || !right || a.snapshot) return;
+    const forget = pinned();
+    const pairs = remember(saved, a, left, b, right);
+    await chrome.storage.local.set({ pairs });
+    saved = pairs;
+    invalidate();
+    status(tr(forget ? "forgotten" : "paired"));
+  });
+$("batch").onclick = () => {
+  invalidate();
+  pairRows = paired().filter((p) => !$("both").checked || p.left.editable);
+  $("pairs").replaceChildren();
+  $("batchInfo").textContent = tr(
+    "batchInfo",
+    area(account("src").sf),
+    $("both").checked ? "⇄" : "→",
+    area(account("dst").sf),
+    pairRows.length,
+  );
+  for (const pair of pairRows) {
+    const line = node("label", null, "song");
+    const box = node("input");
+    box.type = "checkbox";
+    box.checked =
+      pair.left.id === $("left").value && pair.right.id === $("right").value;
+    pair.box = box;
+    line.append(
+      box,
+      node(
+        "div",
+        pair.left.name +
+          " · " +
+          pair.left.id.slice(-5) +
+          " → " +
+          pair.right.name +
+          " · " +
+          pair.right.id.slice(-5),
+      ),
+      node("span", tr(pair.manual ? "custom" : "autoName"), "badge"),
+    );
+    $("pairs").append(line);
+  }
+  $("batchPanel").hidden = false;
+  $("allPairs").disabled = !pairRows.length;
+  updateBatch();
+};
+function updateBatch() {
+  $("comparePairs").disabled = !pairRows.some((p) => p.box.checked);
+  $("allPairs").textContent = tr(
+    pairRows.every((p) => p.box.checked) ? "clearPairs" : "selectPairs",
+  );
+}
+$("pairs").onchange = updateBatch;
+$("allPairs").onclick = () => {
+  const all = pairRows.every((p) => p.box.checked);
+  for (const p of pairRows) p.box.checked = !all;
+  updateBatch();
+};
+$("closeBatch").onclick = invalidate;
+$("comparePairs").onclick = () =>
+  task(async () => {
+    const a = account("src"),
+      b = account("dst"),
+      pairs = pairRows.filter((p) => p.box.checked);
+    if (!pairs.length) return;
+    const pending = [];
+    for (const { left, right } of pairs) {
+      status(tr("readingBoth") + " " + left.name);
+      pending.push(
+        ...(await planPair(a, b, left, right, right.name, $("both").checked)),
       );
-      reconcile(plans[0].rows, back.rows);
-      if ($("both").checked) plans.push(back);
     }
+    plans = pending;
+    batchMode = true;
+    $("batchPanel").hidden = true;
     show(false);
   });
 $("trial").onclick = () => demo("us", "cn");
@@ -475,11 +613,13 @@ function demo(from, to) {
   });
 }
 const methodLabel = (method) =>
-  method === "manual"
-    ? tr("picked")
-    : method === "reverse"
-      ? tr("reverse")
-      : method;
+  method === "smart"
+    ? tr("metaMatch")
+    : method === "manual"
+      ? tr("picked")
+      : method === "reverse"
+        ? tr("reverse")
+        : method;
 const subtitle = (t) =>
   [
     t.artist,
@@ -519,6 +659,40 @@ function render() {
   $("sample").textContent = count < total ? tr("selectAll") : tr("sample");
   $("sample").disabled = total <= 3 && total === count;
 
+  $("pairSummary").replaceChildren();
+  if (batchMode)
+    for (const p of plans) {
+      const count = resolve(p.rows, p.dest).length;
+      const line = node(
+        "div",
+        area(p.from) +
+          " · " +
+          p.sourceName +
+          " → " +
+          area(p.sf) +
+          " · " +
+          p.name,
+        "song",
+      );
+      line.append(
+        node(
+          "span",
+          tr("add") +
+            " " +
+            count +
+            "  ·  " +
+            tr("missing") +
+            " " +
+            p.rows.filter((r) => r.state === "missing").length +
+            "  ·  " +
+            tr("review") +
+            " " +
+            p.rows.filter((r) => r.state === "review").length,
+          "badge",
+        ),
+      );
+      $("pairSummary").append(line);
+    }
   const list = plans.flatMap((p) => p.rows.map((r) => ({ p, r })));
   const filtered = list.filter(
     ({ r }) => filter === "all" || r.state === filter,
@@ -557,6 +731,9 @@ function render() {
       el.append(box);
     }
     const info = details(r.track);
+    if (batchMode) info.prepend(node("small", area(p.sf) + " · " + p.name));
+    if (!r.pick && r.reason) info.append(node("small", tr(r.reason)));
+
     if (r.pick)
       info.append(
         node(
@@ -612,8 +789,10 @@ function options(items) {
   if (!items.length) $("options").append(node("p", tr("keywords")));
   for (const t of items) {
     const row = node("div", "", "song");
+    const info = details(t);
+    if (t.matchInfo) info.append(node("small", tr(t.matchInfo.reason)));
     row.append(
-      details(t),
+      info,
       button(tr("choose"), () => {
         r.pick = t;
         r.method = "manual";
@@ -656,6 +835,8 @@ $("report").onclick = () =>
         target: r.pick?.name,
         id: r.pick?.cid,
         method: methodLabel(r.method),
+        note: !r.pick && r.reason ? tr(r.reason) : undefined,
+        searches: r.searches,
         status: r.skip ? tr("skip") : states[r.state],
       })),
     })),
@@ -918,6 +1099,12 @@ $("language").onchange = () =>
     $("name").value = name;
     $("both").checked = both;
     if (hintState) showHint(...hintState);
+    if (!$("batchPanel").hidden) {
+      const checks = pairRows.map((p) => p.box.checked);
+      $("batch").onclick();
+      pairRows.forEach((p, i) => (p.box.checked = checks[i]));
+      updateBatch();
+    }
     if (cleanPlan) {
       describeCleanup();
       displayGroups();

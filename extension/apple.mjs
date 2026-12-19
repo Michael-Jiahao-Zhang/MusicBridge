@@ -208,12 +208,14 @@ export function client(tab, transport = invoke) {
     append: (pid, ids) =>
       call(root + "/" + id(pid) + "/tracks", {}, { data: data(ids) }),
     catalog: (sf, query) => call("/v1/catalog/" + sf + "/songs", query),
-    search: async (sf, term) =>
+    search: async (sf, term, l) =>
       (
         await call("/v1/catalog/" + sf + "/search", {
           term,
           types: "songs",
-          limit: 10,
+          limit: 25,
+          "include[songs]": "artists",
+          ...(l ? { l } : {}),
         })
       ).items,
   };

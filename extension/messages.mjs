@@ -1,5 +1,60 @@
 // Each entry pairs Simplified Chinese with English. Placeholders hold user data.
 export const messages = {
+  smartProgress: [
+    "正在搜索 {0} 区曲库 · {1} / {2}",
+    "Searching the {0} catalog · {1} / {2}",
+  ],
+  otherArtist: [
+    "艺人不同，请核实翻唱或同名曲",
+    "Different artist. Check for a cover or a different song.",
+  ],
+  otherTitle: ["歌名不同，请核对", "Different title. Check the recording."],
+  otherLength: ["时长不一致", "Duration differs"],
+  otherVersion: ["版本或内容分级不同", "Different version or content rating"],
+  reviewMatch: [
+    "可能是同一首，需手动选择",
+    "Possible match. Choose a version manually.",
+  ],
+  isrcMatch: ["录音编码一致", "Matching ISRC"],
+  metaMatch: [
+    "艺人、曲名、专辑和时长吻合",
+    "Artist, title, album and duration match",
+  ],
+  incompleteSearch: [
+    "部分查询未完成，建议稍后重试",
+    "Some lookups failed. Try again later.",
+  ],
+  noArtist: [
+    "未核实原唱，未选用其他艺人版本",
+    "Original artist unverified. Other artists skipped.",
+  ],
+  noRecording: ["未找到可核实的录音", "No verified recording found"],
+  savePair: ["记住配对", "Remember pair"],
+  forgetPair: ["忘记配对", "Forget pair"],
+  paired: ["已在本机记住这对歌单。", "Pair saved on this device."],
+  forgotten: [
+    "配对已移除。同名唯一的歌单仍会自动配对。",
+    "Saved pair removed. Unique names still pair automatically.",
+  ],
+  batch: ["批量同步", "Batch sync"],
+  batchInfo: [
+    "{0} {1} {2} · {3} 对可用。沿用上方的双向合并设置。",
+    "{0} {1} {2} · {3} pairs available. Uses the two-way setting above.",
+  ],
+  selectPairs: ["全选配对", "Select all pairs"],
+  clearPairs: ["取消全选", "Clear selection"],
+  comparePairs: ["预览所选歌单", "Preview selected pairs"],
+  custom: ["自定义", "Saved"],
+  autoName: ["同名", "By name"],
+  batchReady: [
+    "已比较 {0} 对歌单。请核对每个方向，再确认添加。",
+    "Compared {0} pairs. Review each direction before adding songs.",
+  ],
+  pairHelp: [
+    "同名唯一的歌单自动配对。也可选好两侧歌单后点「记住配对」。设定是否双向合并，再点「批量同步」选择要比较的配对。未核实的候选不会自动添加。",
+    "Unique names pair automatically. Select two playlists and click Remember pair to override. Set Two-way merge, then use Batch sync to review selected pairs. Unverified candidates stay unselected.",
+  ],
+
   title: ["MusicBridge · 歌单同步", "MusicBridge · Playlist sync"],
   local: ["本机运行 · v{0}", "Runs locally · v{0}"],
   guide: ["使用说明", "Help"],

@@ -99,6 +99,26 @@
         ><span id="policy" data-msg="policy"></span
         ><button class="primary" id="preview" data-msg="preview"></button>
       </div>
+      <div class="subtools">
+        <button id="pair" class="link" data-msg="savePair"></button>
+        <button id="batch" class="link" data-msg="batch"></button>
+      </div>
+      <section id="batchPanel" hidden>
+        <div class="bar">
+          <h2 data-msg="batch"></h2>
+          <button id="closeBatch" data-msg="close"></button>
+        </div>
+        <p id="batchInfo"></p>
+        <div id="pairs"></div>
+        <div class="tools">
+          <button id="allPairs" data-msg="selectPairs"></button
+          ><button
+            id="comparePairs"
+            class="primary"
+            data-msg="comparePairs"
+          ></button>
+        </div>
+      </section>
       <div id="msg" role="status" aria-live="polite"></div>
       <section id="cleanup" hidden>
         <div class="bar">
@@ -133,6 +153,7 @@
           ><button id="report" data-msg="report"></button
           ><button class="primary" id="sync" data-msg="confirmAdd"></button>
         </div>
+        <div id="pairSummary"></div>
         <details id="audit" hidden></details>
         <div id="counts"></div>
         <div id="rows"></div>
@@ -156,6 +177,8 @@
       </ol>
       <h3 data-msg="organize"></h3>
       <p data-msg="cleanupHelp"></p>
+      <h3 data-msg="batch"></h3>
+      <p data-msg="pairHelp"></p>
       <h3 data-msg="snapshotHelp"></h3>
       <p data-msg="snapshotSteps"></p>
       <h3 data-msg="interrupted"></h3>

@@ -498,3 +498,33 @@ html:lang(en) #counts {
     padding: 8px;
   }
 }
+.subtools {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: -4px 6px 18px;
+}
+#batchPanel,
+#historyPanel {
+  margin-bottom: 18px;
+}
+#pairs,
+#historyRows {
+  max-height: 360px;
+  overflow: auto;
+}
+#pairSummary .song {
+  min-height: 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#pairSummary {
+  margin-top: 12px;
+}
+#pairs label {
+  cursor: pointer;
+  min-height: 48px;
+}
+#msg {
+  scroll-margin-top: 1rem;
+}

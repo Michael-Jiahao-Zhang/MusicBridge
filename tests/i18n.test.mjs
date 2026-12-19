@@ -21,7 +21,7 @@ test("Both translations cover every message and use the same placeholders", asyn
     /data-(?:msg|aria-label|placeholder|title)="([^"]+)"/g,
   ))
     keys.add(key);
-  for (const file of ["app", "apple", "cleanup", "engine"]) {
+  for (const file of ["app", "apple", "cleanup", "engine", "smart"]) {
     for (const [, key] of (await read(file + ".mjs")).matchAll(
       /(?:tr\(|error: )"([a-zA-Z]+)"/g,
     ))

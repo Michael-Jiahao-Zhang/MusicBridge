@@ -1,6 +1,6 @@
 {
   "name": "musicbridge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -9,5 +9,6 @@
   "engines": {
     "node": ">=20"
   },
-  "repository": "github:Michael-Jiahao-Zhang/MusicBridge"
+  "repository": "github:Michael-Jiahao-Zhang/MusicBridge",
+  "type": "module"
 }

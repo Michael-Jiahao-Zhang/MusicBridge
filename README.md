@@ -19,6 +19,12 @@ The extension runs locally. It uses your Apple Music web sessions and requires n
 
 The top-right language menu switches between English and 简体中文 and remembers your choice. Chinese browser locales start in Simplified Chinese. Other locales start in English. The switch preserves selections and leaves song names, artist names and playlist names as Apple supplied them.
 
+## Smart matching and batch sync
+
+- Choose two playlists and select **Remember pair** to link different names. **Forget pair** removes the override. Otherwise, names that are unique after case, spacing, punctuation and Chinese script normalization pair automatically. Review the short playlist IDs before writing.
+- Set **Two-way merge** for the desired direction, open **Batch sync**, select pairs and preview. Two-way mode only includes editable pairs. Check each playlist and direction in the summary. Changes are verified separately. If a later write stops, previously verified changes remain.
+- When identifiers fail, MusicBridge queries Apple for translated titles and artist credits, searches using title variants and compares recording IDs, artist IDs, album, duration, rating and version markers. A unique, close metadata match with the same artist ID can be preselected. A title alone never authorizes a match. Inspect warnings before choosing a different artist or recording. Search results are limited and may miss releases.
+
 ## How sync works
 
 - **Manual sync** appends missing songs in source order. It keeps existing tracks and their order. Removing a song from one side can make it eligible for addition again. There is no background schedule. Two-way sync runs sequentially, so a successful first direction stays in place if the second fails.
@@ -44,7 +50,7 @@ Use **Review removals** to check the list before confirming. MusicBridge opens t
 ## Privacy and permissions
 
 - Chrome grants scripting access to `https://music.apple.com/*`. Apple receives the necessary catalog lookups, search terms and playlist requests. MusicBridge does not read passwords, cookies or tokens, copy audio, or send data to a third-party server.
-- `storage.local` saves only the selected interface language. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the visible playlist information. Keep exported snapshots and reports private.
+- `storage.local` saves your interface language and explicitly remembered pairs of region and playlist IDs. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the visible playlist information. Keep exported snapshots and reports private.
 - Removing the extension leaves downloaded files and Apple Music changes intact. MusicBridge is an independent project. Changes to Apple Music’s web interface or MusicKit can affect compatibility.
 
 ## Development
@@ -61,4 +67,4 @@ The optional browser test requires `playwright-core` and a Chrome for Testing bi
 
 Apple references include [catalog equivalents](https://developer.apple.com/documentation/applemusicapi/get-equivalent-ids-for-the-albums-3ce20), [ISRC lookup](https://developer.apple.com/documentation/applemusicapi/get-multiple-catalog-songs-by-isrc), [artist rankings](https://developer.apple.com/documentation/applemusicapi/artists/views-data.dictionary), [playlist creation](https://developer.apple.com/documentation/applemusicapi/create-a-new-library-playlist) and [adding tracks](https://developer.apple.com/documentation/applemusicapi/add-tracks-to-a-library-playlist).
 
-[MIT License](LICENSE)
+[MIT License](LICENSE) · Offline character tables from opencc-js 1.4.2 are distributed under the [third-party terms](extension/vendor/THIRD_PARTY_LICENSES.md).
