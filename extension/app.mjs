@@ -1,3 +1,5 @@
+import { setupDaily } from "./schedule-ui.mjs";
+import { connectAccounts, receipt } from "./connection.mjs";
 import {
   begin,
   finish,
@@ -93,25 +95,6 @@ let accounts = [],
   page = 0,
   reviewing,
   revision = 0;
-const receipt = {
-  get: async (key) =>
-    (await chrome.storage.session.get("pending/" + key))["pending/" + key],
-  set: (key, tracks) =>
-    chrome.storage.session.set({
-      ["pending/" + key]: tracks.map(
-        ({ type, cid, isrc, name, artist, rating, ms }) => ({
-          type,
-          cid,
-          isrc,
-          name,
-          artist,
-          rating,
-          ms,
-        }),
-      ),
-    }),
-  clear: (key) => chrome.storage.session.remove("pending/" + key),
-};
 function status(message = "", error = false) {
   $("msg").textContent = message;
   $("msg").classList.toggle("error", error);
@@ -119,6 +102,7 @@ function status(message = "", error = false) {
 function invalidate() {
   cleanPlan = null;
   $("historyPanel").hidden = true;
+  $("dailyPanel").hidden = true;
   batchMode = false;
   $("batchPanel").hidden = true;
   $("cleanup").hidden = true;
@@ -227,32 +211,9 @@ async function refresh(prefer) {
     oldRight = $("right").value;
   accounts = [];
   status(tr("refreshing"));
-  const tabs = await chrome.tabs.query({ url: "https://music.apple.com/*" });
-  const errors = [];
-  for (const tab of tabs.sort(
-    (a, b) =>
-      Number(a.incognito) - Number(b.incognito) ||
-      Number(b.active) - Number(a.active),
-  )) {
-    if (accounts.some((a) => a.tab.incognito === tab.incognito)) continue;
-    try {
-      const info = await invoke(tab, {});
-      if (info.error) throw Error(info.error);
-      if (!info.authorized) continue;
-      const api = client(tab);
-      const sf = await api.region(),
-        lists = await api.lists();
-      accounts.push({
-        key: tab.incognito ? "private" : "normal",
-        tab,
-        sf,
-        api,
-        lists,
-      });
-    } catch (e) {
-      errors.push(e.message);
-    }
-  }
+  const result = await connectAccounts();
+  accounts = result.accounts;
+  const errors = result.errors;
   const count = accounts.length;
   if (snapshot) accounts.unshift(snapshot);
   fillSource(
@@ -917,6 +878,21 @@ $("confirm").onclose = () => {
     ),
   );
 };
+const daily = setupDaily({
+  $,
+  area,
+  node,
+  button,
+  invalidate,
+  task,
+  selection: () => ({
+    a: account("src"),
+    b: account("dst"),
+    left: selected("src", "left"),
+    right: selected("dst", "right"),
+    both: $("both").checked,
+  }),
+});
 task(() => refresh());
 
 $("organize").onclick = () =>
@@ -1126,6 +1102,7 @@ $("language").onchange = () =>
     $("name").value = name;
     $("both").checked = both;
     if (hintState) showHint(...hintState);
+    await daily.render();
     if (!$("historyPanel").hidden) await displayHistory();
     if (!$("batchPanel").hidden) {
       const checks = pairRows.map((p) => p.box.checked);

@@ -19,6 +19,21 @@ The extension runs locally. It uses your Apple Music web sessions and requires n
 
 The top-right language menu switches between English and 简体中文 and remembers your choice. Chinese browser locales start in Simplified Chinese. Other locales start in English. The switch preserves selections and leaves song names, artist names and playlist names as Apple supplied them.
 
+## Daily sync and retries
+
+Daily sync is off by default. When upgrading, replace the files in the existing extension folder, then click **Reload** at `chrome://extensions`. This version adds the Chrome `alarms` permission and keeps the same Apple Music site access.
+
+1. Select two existing playlists. Check **Two-way merge** for both directions or leave it unchecked for A → B. Open **Daily sync**, choose a local time, then confirm **Enable daily sync**. Repeat for each separate pair. Each playlist can belong to one schedule.
+2. Choose **Run now** to start immediately or wait for the scheduled time. Enabling a schedule authorizes future additions without a preview. The first run compares the whole pair, including songs omitted in earlier manual previews.
+3. Later runs read both lists to detect changes. Only new source songs and unresolved songs still present in the source enter matching. Reordering or repeating an entry does not make it new. Removing a synced song on one side does not delete the other copy or trigger a refill from an unchanged source. Manual preview still compares everything.
+4. The retry queue lists songs by destination and reason. A run adds only playable matches supported by catalog ID, Apple equivalence or ISRC. Suggestions based on metadata alone require manual review. A song may remain unavailable indefinitely. Each write is backed up and verified. If a write cannot be confirmed, check Apple Music and **Backups and history** before resuming.
+
+Keep Chrome running with both Apple Music tabs signed in. The dashboard can be closed. [Chrome alarms](https://developer.chrome.com/docs/extensions/reference/api/alarms) may run late. An overdue schedule runs once on wake or restart. A missing session, renamed playlist or read failure defers the check for 30 minutes. Reconnect the original tabs or recreate a renamed pair.
+
+**Pause** keeps progress. **Remove schedule** clears the schedule, baseline and queue while leaving playlists and backups intact. Creating it again starts a full comparison. Schedules in `storage.local` include window types, regions, playlist names and IDs, track identifiers, retry metadata and run status. These persist in your Chrome profile even after closing Incognito windows.
+
+![Daily sync status and retry queue for a fictional playlist](docs/daily-en.png)
+
 ## Smart matching and batch sync
 
 - Choose two playlists and select **Remember pair** to link different names. **Forget pair** removes the override. Otherwise, names that are unique after case, spacing, punctuation and Chinese script normalization pair automatically. Review the short playlist IDs before writing.
@@ -27,7 +42,7 @@ The top-right language menu switches between English and 简体中文 and rememb
 
 ## How sync works
 
-- **Manual sync** appends missing songs in source order. It keeps existing tracks and their order. Removing a song from one side can make it eligible for addition again. There is no background schedule. Two-way sync runs sequentially, so a successful first direction stays in place if the second fails.
+- **Manual sync** appends missing songs in source order. It keeps existing tracks and their order. Removing a song from one side can make it eligible for addition again. Two-way sync runs sequentially, so a successful first direction stays in place if the second fails.
 - **Matching** uses catalog IDs, Apple’s cross-region equivalents and recording codes (ISRCs). It cross-checks matches in reverse. When title, artist, version markers and content rating agree and durations differ by at most three seconds, it skips similar recordings by default, even across albums. Metadata can be incomplete or misleading.
 - **Unmatched tracks** can be searched manually. Try another spelling or a translated title. Compare artist, album, duration and version. Local tracks may lack a catalog ID. Music videos and other unsupported items are skipped. An unmatched result alone cannot establish availability in a region.
 - **One account at a time** is possible with **Export snapshot**. Switch accounts, refresh and import the JSON file for one-way sync. Export a fresh snapshot for each run. **Export report** records a preview, separate from the result of a write.
@@ -72,8 +87,9 @@ Review the entries and confirm. Use the same account and window type. An in-plac
 
 Run `npm test` with Node.js 20+ for dependency-free unit tests. Chrome loads the extension directly. After editing files, reload the extension at `chrome://extensions`.
 
-The optional browser test requires `playwright-core` and a Chrome for Testing binary that supports unpacked extensions. Set `CHROME_BIN` to the executable path and run `node tests/cleanup.browser.cjs`. The test uses a temporary profile and mock playlists without signing in.
+The optional browser tests require `playwright-core` and a Chrome for Testing binary that supports unpacked extensions. Set `CHROME_BIN` to the executable path and run `node tests/cleanup.browser.cjs` and `node tests/daily.browser.cjs`. Each uses a temporary profile and mock playlists without signing in. The daily test allows Incognito access in that profile and waits for a real Chrome alarm with the dashboard closed.
 
+- `extension/scheduler.mjs` manages alarms and saved schedules. `extension/delta.mjs` selects additions, verifies writes and maintains retry queues.
 - `extension/app.mjs` manages previews, choices and confirmations.
 - `extension/smart.mjs` and `extension/pairs.mjs` rank search results and pair playlists.
 - `extension/history.mjs` manages local backups and guarded restores.

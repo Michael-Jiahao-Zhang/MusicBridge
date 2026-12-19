@@ -28,6 +28,8 @@ test("Both translations cover every message and use the same placeholders", asyn
     "engine",
     "smart",
     "history",
+    "schedule-ui",
+    "connection",
   ]) {
     for (const [, key] of (await read(file + ".mjs")).matchAll(
       /(?:tr\(|error: )"([a-zA-Z]+)"/g,

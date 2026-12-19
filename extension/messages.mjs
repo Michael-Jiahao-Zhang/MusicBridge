@@ -1,5 +1,95 @@
 // Each entry pairs Simplified Chinese with English. Placeholders hold user data.
 export const messages = {
+  daily: ["每日同步", "Daily sync"],
+  dailyHelp: [
+    "按本机时间运行。保持 Chrome 运行，普通和无痕窗口各登录一个 Apple Music 账号并保留网页。无需打开插件面板。错过时间会补跑一次。",
+    "Runs on local time. Keep Chrome running with both Apple Music tabs signed in, one regular and one Incognito. The dashboard can be closed. Missed runs catch up once.",
+  ],
+  dailyTime: ["每天", "Every day"],
+  dailyScope: [
+    "只安排上方选中的一对歌单，方向跟随「双向合并」。",
+    "Schedules only the selected pair using the two-way setting above.",
+  ],
+  dailyChoose: [
+    "请先在上方选择两个账号和已有的歌单。",
+    "Choose two accounts and existing playlists above.",
+  ],
+  dailyAdd: ["启用每日同步", "Enable daily sync"],
+  dailyConsent: [
+    "首次运行会检查全部歌曲，包括之前手动跳过的歌曲，以后只检查新增和未匹配歌曲。仅自动追加经目录 ID、Apple 等价关系或录音编码确认的版本，不传递删除、不改顺序。手动预览仍可比较全部歌曲。",
+    "The first run checks all tracks, including those skipped in manual previews. Later runs check additions and unresolved tracks. Only catalog ID, Apple equivalent or ISRC matches are added automatically. No deletions or reordering. Manual preview still compares all tracks.",
+  ],
+  dailyPrivacy: [
+    "启用后将按此方向自动写入，无需逐次确认。进度、重试清单和写入前备份保存在本机，包含无痕窗口数据。",
+    "Scheduled writes in this direction will run without further confirmation. Progress, retry queues and pre-write backups stay on this device, including Incognito data.",
+  ],
+  dailyTimeError: ["请选择有效的本地时间。", "Choose a valid local time."],
+  dailyOverlap: [
+    "此歌单已有计划。请在下方管理，或先移除旧计划。",
+    "A playlist is already scheduled. Manage or remove its schedule below.",
+  ],
+  dailyBindError: [
+    "无法核实两个账号、歌单名称或编辑权限，请刷新连接。",
+    "Could not verify both accounts, playlist names or permissions. Refresh accounts.",
+  ],
+  dailyRunning: [
+    "正在检查增量和未匹配歌曲…",
+    "Checking additions and unresolved songs…",
+  ],
+  dailyWriting: ["正在追加并核实歌曲…", "Adding and verifying tracks…"],
+  dailyVerify: [
+    "写入尚未核实，自动同步已暂停。请检查 Apple Music 和备份记录后再恢复。",
+    "Write not yet verified. Automatic sync is on hold. Check Apple Music and backups before resuming.",
+  ],
+  dailyDone: ["增量检查完成。", "Incremental check complete."],
+  dailyOffline: [
+    "未连接原账号或歌单已更名、权限变化。请检查两个网页，30 分钟后重试。",
+    "Original account, playlist name or permissions unavailable. Check both tabs. Retrying in 30 minutes.",
+  ],
+  dailyFailed: [
+    "未能完成检查。请核对连接、歌单和本地存储，30 分钟后重试。",
+    "Check failed. Verify tabs, playlists and local storage. Retrying in 30 minutes.",
+  ],
+  dailyChanged: [
+    "任务状态已改变，请重新打开每日同步。",
+    "Schedule changed. Reopen Daily sync.",
+  ],
+  dailyResumed: [
+    "已恢复，按下次计划运行。",
+    "Resumed for the next scheduled time.",
+  ],
+  dailySaved: ["已更新每日同步设置。", "Daily sync settings updated."],
+  dailyError: [
+    "未能确认任务状态，请重新打开每日同步检查。",
+    "Could not verify the schedule. Reopen Daily sync to check.",
+  ],
+  dailyPaused: ["已暂停", "Paused"],
+  dailyPlanned: [
+    "已启用，等待首次运行。",
+    "Enabled. Waiting for the first run.",
+  ],
+  dailyNext: ["下次检查 · {0}", "Next check · {0}"],
+  dailyLast: ["上次尝试 · {0}", "Last attempt · {0}"],
+  dailyStats: [
+    "上次完成 {0} · 新检查 {1} 首 · 重试 {2} 首 · 已添加 {3} 首",
+    "Last success {0} · New tracks checked {1} · Retried {2} · Added {3}",
+  ],
+  dailyQueue: ["下次重试 · {0} 首", "Retry queue · {0}"],
+  dailyUpdate: ["更新时间", "Update time"],
+  dailyResume: ["恢复计划", "Resume"],
+  dailyCheck: [
+    "请先在 Apple Music 和历史记录中核实上次写入。确认后将解除暂停，下一次会重新读取歌单并检查未完成的歌曲。",
+    "Verify the previous write in Apple Music and history first. Resuming lets the next run reread both playlists and check unfinished tracks.",
+  ],
+  dailyNow: ["立即运行", "Run now"],
+  dailyPause: ["暂停", "Pause"],
+  dailyRemove: ["移除计划", "Remove schedule"],
+  dailyForget: [
+    "仅清除此任务、增量进度和重试队列，保留备份和歌单。重新添加任务时会从完整比较开始。",
+    "Remove this schedule, baseline and queue. Backups and playlists stay intact. A new schedule starts with a full comparison.",
+  ],
+  dailyEmpty: ["尚未启用每日同步。", "No schedules yet."],
+
   history: ["备份与历史", "Backups and history"],
   backupPrivacy: [
     "写入前自动在此浏览器保存歌单和变更记录，包括无痕窗口中的歌单。关闭无痕窗口后仍可查看，可在历史中删除。",

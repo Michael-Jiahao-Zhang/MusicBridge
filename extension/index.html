@@ -100,10 +100,31 @@
         ><button class="primary" id="preview" data-msg="preview"></button>
       </div>
       <div class="subtools">
+        <button class="link" id="daily" data-msg="daily"></button>
         <button class="link" id="history" data-msg="history"></button>
         <button id="pair" class="link" data-msg="savePair"></button>
         <button id="batch" class="link" data-msg="batch"></button>
       </div>
+      <section id="dailyPanel" hidden>
+        <div class="bar">
+          <h2 data-msg="daily"></h2>
+          <button id="closeDaily" data-msg="close"></button>
+        </div>
+        <p data-msg="dailyHelp"></p>
+        <div id="dailySetup">
+          <div>
+            <strong id="dailyPair"></strong
+            ><small data-msg="dailyScope"></small>
+          </div>
+          <label
+            ><span data-msg="dailyTime"></span
+            ><input type="time" id="dailyTime" required value="09:00"
+          /></label>
+          <button class="primary" id="addDaily" data-msg="dailyAdd"></button>
+        </div>
+        <div id="dailyStatus" role="status" aria-live="polite"></div>
+        <div id="dailyJobs"></div>
+      </section>
       <section id="historyPanel" hidden>
         <div class="bar">
           <h2 data-msg="history"></h2>
@@ -184,6 +205,16 @@
         ><button value="ok" class="primary" id="restoreAction"></button>
       </form>
     </dialog>
+    <dialog id="dailyConfirm">
+      <h2 id="dailyTitle"></h2>
+      <strong id="dailyTarget"></strong>
+      <p id="dailyNote"></p>
+      <p id="dailyPrivacy" data-msg="dailyPrivacy"></p>
+      <form method="dialog" class="tools">
+        <button value="cancel" data-msg="cancel"></button
+        ><button id="dailyOK" value="ok" class="primary"></button>
+      </form>
+    </dialog>
     <dialog id="help">
       <form method="dialog">
         <button class="close" data-msg="close"></button>
@@ -197,6 +228,10 @@
       </ol>
       <h3 data-msg="organize"></h3>
       <p data-msg="cleanupHelp"></p>
+      <h3 data-msg="daily"></h3>
+      <p data-msg="dailyHelp"></p>
+      <p data-msg="dailyConsent"></p>
+      <p data-msg="dailyPrivacy"></p>
       <h3 data-msg="batch"></h3>
       <p data-msg="pairHelp"></p>
       <h3 data-msg="history"></h3>

@@ -18,6 +18,21 @@ Chrome 桌面扩展，MIT 许可。用两个 Apple Music 网页会话比较歌�
 6. 点击「预览差异」。用「只选前 3 首」小范围试写，也可逐首勾选。检查目标地区、歌名、版本和数量，再点「确认添加」和「开始同步」。保持扩展及两个网页打开，等待回读确认。
 7. 在目标 Apple Music 检查新增歌曲。再次预览时，已成功写入的歌曲应归入「已有」。首次只选了三首时，剩余未写入的歌曲仍会显示为「待添加」。
 
+## 每日同步与自动重试
+
+每日同步默认关闭。升级时用新版文件覆盖原扩展目录，在 `chrome://extensions` 点击「重新加载」。本版新增 Chrome 的 `alarms` 定时器权限，网站访问范围不变。
+
+1. 选择两个已有歌单。勾选「双向合并」可互补两边的歌曲，不勾选则只从 A 追加到 B。点击「每日同步」，选择本机时间，再确认「启用每日同步」。每对歌单单独设置，同一个歌单只能参与一个计划。
+2. 可点「立即运行」或等到指定时间。启用后会自动追加，无需逐次确认。首次会完整比较歌单，以前在手动预览中跳过的歌曲也会重新检查。
+3. 后续每次读取两边歌单，只对新增曲目和源歌单里仍存在的未匹配曲目进行匹配。调序、重复出现都不算新增。手动从一边移除已同步歌曲，不会删除另一边的副本，也不会因为另一边仍有它就自动补回。手动预览仍会比较全部歌曲。
+4. 展开「下次重试」可查看目标区和原因。仅自动追加目录 ID、Apple 等价关系或 ISRC 录音编码能确认的可播放版本。仅凭歌曲信息推荐的版本留给手动预览确认。部分歌曲可能长期不可用。每次写入前都会备份，写入后回读核实。写入结果不明时会暂停，请核对 Apple Music 和「备份与历史」后再恢复。
+
+保持 Chrome 运行，普通和无痕窗口的两个 Apple Music 网页都要保持登录，可以关闭扩展面板。[Chrome 定时器](https://developer.chrome.com/docs/extensions/reference/api/alarms) 可能延迟，唤醒或重启后只补跑一次。登录失效、歌单改名或读取失败时，30 分钟后再试。请重新连接原账号，改名后可移除旧计划并重新配对。
+
+「暂停」会保留进度。「移除计划」清除该计划、上次的曲目清单和重试队列，保留歌单和备份。重新创建后会再次完整比较。计划会在本机 `storage.local` 保存窗口类型、地区、歌单名和 ID、曲目标识、重试歌曲信息及运行状态，包括无痕窗口的数据，关闭窗口后仍会保留。
+
+![虚构歌单的每日同步状态和重试队列](docs/daily-zh.png)
+
 ## 整理重复
 
 1. 在 A 选中要整理的可编辑歌单，点击「整理重复」。只需要登录这一个账号。如果 B 已选中同名歌单，会借助另一地区的曲名识别翻译不同的版本。操作范围始终限于 A。
@@ -41,7 +56,7 @@ Chrome 桌面扩展，MIT 许可。用两个 Apple Music 网页会话比较歌�
 
 ## 行为与限制
 
-普通同步每次手动选择一对歌单。按源顺序去重追加，不删除、不覆盖、不重排，不复制音频或权限，不含定时任务。对已移除曲目，下次同步可能再次建议添加。MV 等非歌曲项目会跳过。无目录 ID 的本地音乐可手动查找曲库版本。未匹配可能源于地区差异、元数据或搜索限制，不能据此判定版权状态。
+普通同步每次手动选择一对歌单。按源顺序去重追加，不删除、不覆盖、不重排，不复制音频或权限。对已移除曲目，下次同步可能再次建议添加。MV 等非歌曲项目会跳过。无目录 ID 的本地音乐可手动查找曲库版本。未匹配可能源于地区差异、元数据或搜索限制，不能据此判定版权状态。
 
 优先按目录 ID 或 Apple 返回的等价关系匹配，再按 ISRC 查找。单向和双向预览都会反查另一侧的对应关系，防止不同地区的 ID 映射不对称导致回传重复。用版本、内容分级和时长过滤替代版本。缺少目录 ID 时还会用规范化曲名、艺人和相近时长判断目标是否已收录。录音标识和元数据有时会出错，请在确认前复核。每批最多 50 首，提交后回读目标歌单，失败时不会自动重发写入。大歌单需更多请求。Apple 网页使用的 MusicKit 可能随网站更新而变动，此工具与 Apple 无隶属关系。
 
@@ -78,7 +93,7 @@ Node.js 20 或更高版本，在项目目录运行 `npm test`，无须安装依�
 - `extension/engine.mjs` 负责匹配、去重、快照校验、分批提交与回读。
 - `extension/app.mjs` 负责预览、版本选择与确认。
 - `extension/cleanup.mjs` 负责重复分组、热门推荐、网页移出和逐条复查。
-- `tests/*.test.mjs` 使用模拟数据。可另备 `playwright-core` 和支持加载扩展的 Chrome for Testing，设置 `CHROME_BIN` 为可执行文件路径，运行 `node tests/cleanup.browser.cjs`。浏览器测试使用独立临时配置和模拟歌单页，不需要登录。
+- `tests/*.test.mjs` 使用模拟数据。可另备 `playwright-core` 和支持加载扩展的 Chrome for Testing，设置 `CHROME_BIN` 为可执行文件路径，运行 `node tests/cleanup.browser.cjs` 和 `node tests/daily.browser.cjs`。浏览器测试使用独立临时配置和模拟歌单，不需要登录。后者在临时配置内允许无痕访问，关闭面板后等待真实的 Chrome 定时器触发。
 
 Apple API 参考：[等价曲目](https://developer.apple.com/documentation/applemusicapi/get-equivalent-ids-for-the-albums-3ce20) · [按 ISRC 查询](https://developer.apple.com/documentation/applemusicapi/get-multiple-catalog-songs-by-isrc) · [创建歌单](https://developer.apple.com/documentation/applemusicapi/create-a-new-library-playlist) · [添加歌曲](https://developer.apple.com/documentation/applemusicapi/add-tracks-to-a-library-playlist)。
 

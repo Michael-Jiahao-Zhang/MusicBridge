@@ -396,6 +396,7 @@ export async function apply(plan, receipt, log = () => {}, wait = sleep) {
     log(
       tr("sending") + sf.toUpperCase() + " · " + i + " / " + additions.length,
     );
+    await plan.beforeBatch?.();
     sent.push(...batch);
     await receipt.set(key, sent);
     const ids = batch.map(catalog);
@@ -412,7 +413,10 @@ export async function apply(plan, receipt, log = () => {}, wait = sleep) {
       try {
         const fresh = await api.tracks(pid);
         const have = indexOfSongs(fresh);
-        if (sent.every((t) => have.has(t))) {
+        if (
+          sent.every((t) => have.has(t)) &&
+          (!plan.confirmBatch || plan.confirmBatch(fresh, ids))
+        ) {
           verified = true;
           break;
         }

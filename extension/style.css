@@ -547,3 +547,53 @@ html:lang(en) #counts {
 #copyName {
   width: 100%;
 }
+#dailyPanel {
+  margin-bottom: 18px;
+}
+#dailySetup {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #ecf5f0;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 15px 0;
+}
+#dailySetup > div {
+  flex: 1 1 250px;
+  overflow-wrap: anywhere;
+}
+#dailySetup label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#dailyPanel input[type="time"] {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+#dailyJobs details {
+  margin-top: 14px;
+  font-size: 14px;
+}
+#dailyJobs summary {
+  color: var(--green);
+  cursor: pointer;
+}
+#dailyJobs details[open] {
+  max-height: 220px;
+  overflow: auto;
+}
+#dailyStatus:not(:empty) {
+  margin: 14px 0;
+  color: var(--green);
+}
+#dailyPanel .error,
+#dailyStatus.error {
+  color: #913c20;
+}
+#dailyTarget {
+  overflow-wrap: anywhere;
+}
