@@ -47,10 +47,25 @@ You can override any recommendation. Changing the rule resets your choices. Rank
 
 Use **Review removals** to check the list before confirming. MusicBridge opens the Apple Music playlist page and uses its **Remove from Playlist** command. Songs remain in your library. Leave the new tab untouched. MusicBridge checks the track order before and after each removal and stops if it cannot verify an action. Completed removals are not rolled back. Scan again when finished. Swap A and B to review the other account.
 
+## Backups and history
+
+Before modifying a playlist, MusicBridge saves a local version with the original track order and planned changes. If saving fails, the write stops. **Backups and history** includes one entry per destination, even in a batch. Changes made before v0.5.0 have no automatic backups.
+
+| Action | Result |
+| --- | --- |
+| Undo a verified sync | Removes the exact added suffix in reverse order. A newly created playlist remains empty. |
+| Undo verified duplicate cleanup | Appends the removed entries, including repeated versions, to the end. |
+| Restore as copy | Creates a new playlist from the original catalog IDs, preserving order and repeats. Leaves the current playlist alone. |
+| Export snapshot | Saves the previous track list as a local JSON file. This is also available when a full copy cannot be made. |
+
+Review the entries and confirm. Use the same account and window type. An in-place undo requires an unchanged playlist ID, region, name and track sequence and the original editing permission. A different device editing the playlist can block rollback. If a write is interrupted, partial changes may remain. Check Apple Music before trying again. Unverified operations cannot be undone directly. Missing catalog IDs, unavailable recordings or changes to Apple's menu can prevent a restore.
+
+**Local privacy** — Backups include track metadata from regular and Incognito windows and persist in this Chrome profile’s extension IndexedDB after windows close. Anyone with access to the profile can view them. Use **Delete local record** to remove individual entries. Export anything you want to keep before removing the extension or clearing its storage.
+
 ## Privacy and permissions
 
 - Chrome grants scripting access to `https://music.apple.com/*`. Apple receives the necessary catalog lookups, search terms and playlist requests. MusicBridge does not read passwords, cookies or tokens, copy audio, or send data to a third-party server.
-- `storage.local` saves your interface language and explicitly remembered pairs of region and playlist IDs. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the visible playlist information. Keep exported snapshots and reports private.
+- `storage.local` saves your interface language and explicitly remembered pairs of region and playlist IDs. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the live preview. Local backups remain. Keep exported snapshots and reports private.
 - Removing the extension leaves downloaded files and Apple Music changes intact. MusicBridge is an independent project. Changes to Apple Music’s web interface or MusicKit can affect compatibility.
 
 ## Development
@@ -60,6 +75,8 @@ Run `npm test` with Node.js 20+ for dependency-free unit tests. Chrome loads the
 The optional browser test requires `playwright-core` and a Chrome for Testing binary that supports unpacked extensions. Set `CHROME_BIN` to the executable path and run `node tests/cleanup.browser.cjs`. The test uses a temporary profile and mock playlists without signing in.
 
 - `extension/app.mjs` manages previews, choices and confirmations.
+- `extension/smart.mjs` and `extension/pairs.mjs` rank search results and pair playlists.
+- `extension/history.mjs` manages local backups and guarded restores.
 - `extension/engine.mjs` matches recordings and verifies sync batches.
 - `extension/apple.mjs` handles MusicKit calls and pagination.
 - `extension/cleanup.mjs` groups duplicates, ranks versions and verifies removals.

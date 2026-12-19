@@ -1,5 +1,69 @@
 // Each entry pairs Simplified Chinese with English. Placeholders hold user data.
 export const messages = {
+  history: ["备份与历史", "Backups and history"],
+  backupPrivacy: [
+    "写入前自动在此浏览器保存歌单和变更记录，包括无痕窗口中的歌单。关闭无痕窗口后仍可查看，可在历史中删除。",
+    "Before each write, this browser saves a local playlist backup and change log, including Incognito playlists. They remain visible after Incognito closes. Remove them from history at any time.",
+  ],
+  restoreHelp: [
+    "回滚前会检查账号、歌单和曲序。撤销同步只移出本次追加项。撤销清理会在末尾补回记录。要重建原曲序请选择「恢复为副本」。",
+    "Rollback checks the account, playlist and order. Undo sync removes only the additions. Undo cleanup appends removed entries. Use Restore as copy for the original track order.",
+  ],
+  backupFailed: [
+    "无法保存本地备份，本次写入已停止。",
+    "Local backup failed. Write stopped.",
+  ],
+  notRestorable: [
+    "部分曲目没有目录 ID，无法完整重建。请导出快照。",
+    "Some tracks have no catalog ID. Export the snapshot instead.",
+  ],
+  unverifiedHistory: [
+    "回读结果与预期不一致。备份已保留，不能直接回滚，请检查歌单。",
+    "Unexpected readback. Backup retained. Check the playlist before restoring.",
+  ],
+  historyConflict: [
+    "记录不匹配或歌单已改变，已停止回滚。",
+    "History or playlist changed. Rollback stopped.",
+  ],
+  emptyHistory: ["还没有本地备份。", "No backups yet."],
+  syncVersion: ["同步添加", "Sync additions"],
+  cleanVersion: ["整理重复", "Duplicate cleanup"],
+  copyOperation: ["创建恢复副本", "Created copy"],
+  undoClean: ["撤销清理", "Undo cleanup"],
+  undoAdd: ["撤销添加", "Undo additions"],
+  pendingVersion: ["未核实", "Unverified"],
+  verifiedVersion: ["已核实", "Verified"],
+  undone: ["已回滚", "Undone"],
+  versionCounts: [
+    "原有 {0} 条 · 计划变更 {1} 条",
+    "Original entries · {0} · Planned changes · {1}",
+  ],
+  undo: ["回滚此操作", "Undo this change"],
+  copyVersion: ["恢复为副本", "Restore as copy"],
+  forgetVersion: ["删除本地记录", "Delete local record"],
+  connectHistory: [
+    "请在原窗口类型中连接含此歌单的账号并刷新。",
+    "Refresh with the original account and playlist in the same window type.",
+  ],
+  forgetWarning: [
+    "将永久删除此本地备份和记录。Apple Music 歌单不受影响。",
+    "Permanently delete this local backup and record? The Apple Music playlist stays unchanged.",
+  ],
+  copyWarning: [
+    "将按原顺序新建歌单，包括原有重复项。原歌单不变。",
+    "Create a playlist in the original order, including duplicates. Leave the original playlist unchanged.",
+  ],
+  undoWarning: [
+    "仅从此歌单移出下列追加项。若上次新建了歌单，则保留空歌单。请勿操作新打开的网页。",
+    "Remove only the additions below from this playlist. A newly created playlist will remain empty. Leave the new tab untouched.",
+  ],
+  restoreWarning: [
+    "将下列原有条目补到歌单末尾，包括重复版本。如需原曲序，请取消并选择「恢复为副本」。",
+    "Append these original entries, including duplicates. For the original order, cancel and choose Restore as copy.",
+  ],
+  restoring: ["正在检查歌单并恢复…", "Checking playlist and restoring…"],
+  restoreSuccess: ["已回读核实恢复结果。", "Restore verified in Apple Music."],
+
   smartProgress: [
     "正在搜索 {0} 区曲库 · {1} / {2}",
     "Searching the {0} catalog · {1} / {2}",

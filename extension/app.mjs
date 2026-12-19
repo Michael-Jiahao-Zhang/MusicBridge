@@ -1,3 +1,12 @@
+import {
+  begin,
+  finish,
+  historyDB,
+  undoPlan,
+  replay,
+  removeTail,
+  catalogIDs,
+} from "./history.mjs";
 import { pairLists, remember } from "./pairs.mjs";
 import { tr, initLanguage, changeLanguage } from "./i18n.mjs";
 import {
@@ -109,6 +118,7 @@ function status(message = "", error = false) {
 }
 function invalidate() {
   cleanPlan = null;
+  $("historyPanel").hidden = true;
   batchMode = false;
   $("batchPanel").hidden = true;
   $("cleanup").hidden = true;
@@ -333,6 +343,7 @@ async function read(a, p) {
   const raw = p ? await a.api.tracks(p.id) : [];
   return {
     sf: a.sf,
+    raw,
     initial: signature(raw),
     tracks: await enrich(a.api, a.sf, raw, status),
   };
@@ -377,6 +388,7 @@ async function makePlan(source, dest, to, p, name) {
     sf: to.sf,
     pid: p?.id,
     name,
+    raw: dest.raw,
     initial: dest.initial,
     dest: dest.tracks,
     rows: await match(
@@ -875,7 +887,13 @@ $("confirm").onclose = () => {
         try {
           for (const p of work) await guard(p);
           for (const p of work) {
+            const entry = await begin(
+              p,
+              "syncVersion",
+              resolve(p.rows, p.dest),
+            );
             const n = await apply(p, receipt, status);
+            await finish(entry, p.api, p.created || p.pid);
             completed.push(
               tr("playlistResult", area(p.sf), p.name, trackCount(n)),
             );
@@ -935,6 +953,7 @@ $("organize").onclick = () =>
       pid: p.id,
       sf: a.sf,
       name: p.name,
+      raw: src.raw,
       initial: src.initial,
       sets,
       ranks,
@@ -1048,6 +1067,13 @@ $("cleanConfirm").onclose = () => {
         let confirmed = 0;
         try {
           await guard({ ...p, api: p.account.api });
+          const dropped = new Set(edits.map((e) => e.index));
+          const entry = await begin(
+            p,
+            "cleanVersion",
+            p.raw.filter((_, i) => dropped.has(i)),
+          );
+          entry.expected = signature(p.raw.filter((_, i) => !dropped.has(i)));
           const perform = await openEditor(p.account, p.pid);
           const n = await executeChanges(
             p.account.api,
@@ -1060,6 +1086,7 @@ $("cleanConfirm").onclose = () => {
               confirmed++;
             },
           );
+          await finish(entry, p.account.api, p.pid);
           status(tr("removed", area(p.sf), p.name, n));
         } catch (e) {
           throw Error(tr("partial", confirmed, e.message));
@@ -1099,6 +1126,7 @@ $("language").onchange = () =>
     $("name").value = name;
     $("both").checked = both;
     if (hintState) showHint(...hintState);
+    if (!$("historyPanel").hidden) await displayHistory();
     if (!$("batchPanel").hidden) {
       const checks = pairRows.map((p) => p.box.checked);
       $("batch").onclick();
@@ -1121,3 +1149,198 @@ $("language").onchange = () =>
       render();
     }
   });
+
+$("history").onclick = () =>
+  task(async () => {
+    invalidate();
+    await displayHistory();
+  });
+$("closeHistory").onclick = invalidate;
+function connected(entry) {
+  return accounts.find(
+    (a) =>
+      !a.snapshot &&
+      a.key === entry.window &&
+      a.sf === entry.sf &&
+      a.lists.some((l) => l.id === entry.pid),
+  );
+}
+async function displayHistory() {
+  const all = await historyDB.list();
+  const rows = $("historyRows");
+  rows.replaceChildren();
+  if (!all.length) rows.append(node("p", tr("emptyHistory")));
+  for (const entry of all) {
+    const row = node("article", null, "versionRow");
+    const account = connected(entry);
+    row.append(
+      node(
+        "strong",
+        area(entry.sf) + " · " + entry.name + " · " + tr(entry.kind),
+      ),
+    );
+    row.append(
+      node(
+        "small",
+        new Date(entry.time).toLocaleString(document.documentElement.lang) +
+          " · " +
+          tr(entry.state) +
+          " · " +
+          tr("versionCounts", entry.before.length, entry.changes.length),
+      ),
+    );
+    const actions = node("div", null, "tools");
+    if (
+      entry.state === "verifiedVersion" &&
+      ["syncVersion", "cleanVersion"].includes(entry.kind)
+    ) {
+      const undo = button(tr("undo"), () => prepareHistory(entry, "undo"));
+      undo.disabled = !account;
+      actions.append(undo);
+    }
+    if (entry.before.length) {
+      const copy = button(tr("copyVersion"), () =>
+        prepareHistory(entry, "copyVersion"),
+      );
+      copy.disabled = !account;
+      try {
+        catalogIDs(entry.before);
+      } catch {
+        copy.disabled = true;
+        row.append(node("small", tr("notRestorable")));
+      }
+      actions.append(
+        copy,
+        button(tr("save"), () =>
+          download("MusicBridge-" + entry.name + "-" + entry.time, {
+            format: "musicbridge/1",
+            sf: entry.sf,
+            name: entry.name,
+            tracks: entry.before,
+          }),
+        ),
+      );
+    }
+    if (!account) row.append(node("small", tr("connectHistory")));
+    actions.append(
+      button(
+        tr("forgetVersion"),
+        () => prepareHistory(entry, "forgetVersion"),
+        "link",
+      ),
+    );
+    row.append(actions);
+    rows.append(row);
+  }
+  $("historyPanel").hidden = false;
+}
+let restoring;
+function prepareHistory(entry, action) {
+  status();
+  restoring = { entry, action };
+  $("restoreTitle").textContent = tr(action);
+  $("restoreName").textContent =
+    area(entry.sf) +
+    " · " +
+    entry.name +
+    " · " +
+    new Date(entry.time).toLocaleString(document.documentElement.lang);
+  $("restoreInfo").textContent = tr(
+    action === "forgetVersion"
+      ? "forgetWarning"
+      : action === "copyVersion"
+        ? "copyWarning"
+        : entry.kind === "syncVersion"
+          ? "undoWarning"
+          : "restoreWarning",
+  );
+  $("restoreAction").textContent = tr(action);
+  $("copyName").hidden = action !== "copyVersion";
+  $("copyName").value =
+    entry.name.slice(0, 75) +
+    " · " +
+    tr("copyVersion") +
+    " " +
+    entry.time.toString().slice(-6);
+  const items = action === "copyVersion" ? entry.before : entry.changes;
+  $("restoreTracks").replaceChildren();
+  if (action !== "forgetVersion")
+    for (const track of items) $("restoreTracks").append(details(track));
+  $("restore").returnValue = "cancel";
+  $("restore").showModal();
+}
+$("restore").onclose = () => {
+  if ($("restore").returnValue !== "ok" || !restoring) return;
+  const { entry, action } = restoring;
+  restoring = null;
+  const name = $("copyName").value.trim();
+  task(() =>
+    navigator.locks.request(
+      "musicbridge-write",
+      { ifAvailable: true },
+      async (lock) => {
+        if (!lock) throw Error(tr("writeBusy"));
+        const current = await historyDB.get(entry.id);
+        if (!current || current.state !== entry.state)
+          throw Error(tr("historyConflict"));
+        if (action === "forgetVersion") {
+          await historyDB.remove(entry.id);
+          await displayHistory();
+          return;
+        }
+        const a = connected(entry);
+        if (
+          !a ||
+          (await a.api.region()) !== entry.sf ||
+          !(await a.api.lists()).some((p) => p.id === entry.pid)
+        )
+          throw Error(tr("connectHistory"));
+        status(tr("restoring"));
+        const dashboard = await chrome.tabs.getCurrent();
+        try {
+          if (action === "copyVersion") {
+            if (!name) throw Error(tr("newName"));
+            const plan = {
+              api: a.api,
+              account: a,
+              sf: a.sf,
+              name,
+              raw: [],
+              initial: signature([]),
+            };
+            await guard(plan);
+            const backup = await begin(plan, "copyOperation", entry.before);
+            const pid = await replay(plan, entry.before);
+            await finish(backup, a.api, pid);
+          } else {
+            const plan = await undoPlan(entry, a);
+            const backup = await begin(
+              plan,
+              plan.clean ? "undoClean" : "undoAdd",
+              entry.changes,
+            );
+            if (plan.clean) await replay(plan, entry.changes);
+            else {
+              backup.expected = signature(entry.before);
+              const click = await openEditor(a, entry.pid);
+              await removeTail(plan, entry, click);
+            }
+            await finish(backup, a.api, entry.pid);
+            await historyDB.put({ ...entry, state: "undone" });
+          }
+          await refresh();
+          await displayHistory();
+          status(tr("restoreSuccess"));
+        } catch (e) {
+          await displayHistory();
+          throw e;
+        } finally {
+          if (dashboard?.id)
+            await chrome.tabs
+              .update(dashboard.id, { active: true })
+              .catch(() => {});
+        }
+      },
+    ),
+  );
+};

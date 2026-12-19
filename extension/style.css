@@ -528,3 +528,22 @@ html:lang(en) #counts {
 #msg {
   scroll-margin-top: 1rem;
 }
+.versionRow {
+  padding: 16px 2px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.versionRow .tools {
+  margin-top: 9px;
+}
+#restoreTracks {
+  max-height: 33vh;
+  overflow: auto;
+}
+#restoreTracks > div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+#copyName {
+  width: 100%;
+}

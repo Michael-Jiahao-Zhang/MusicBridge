@@ -100,9 +100,18 @@
         ><button class="primary" id="preview" data-msg="preview"></button>
       </div>
       <div class="subtools">
+        <button class="link" id="history" data-msg="history"></button>
         <button id="pair" class="link" data-msg="savePair"></button>
         <button id="batch" class="link" data-msg="batch"></button>
       </div>
+      <section id="historyPanel" hidden>
+        <div class="bar">
+          <h2 data-msg="history"></h2>
+          <button id="closeHistory" data-msg="close"></button>
+        </div>
+        <p data-msg="backupPrivacy"></p>
+        <div id="historyRows"></div>
+      </section>
       <section id="batchPanel" hidden>
         <div class="bar">
           <h2 data-msg="batch"></h2>
@@ -164,6 +173,17 @@
       </section>
       <footer data-msg="footer"></footer>
     </main>
+    <dialog id="restore">
+      <h2 id="restoreTitle"></h2>
+      <strong id="restoreName"></strong>
+      <p id="restoreInfo"></p>
+      <input id="copyName" maxlength="120" data-aria-label="newName" hidden />
+      <div id="restoreTracks"></div>
+      <form method="dialog" class="tools">
+        <button value="cancel" data-msg="cancel"></button
+        ><button value="ok" class="primary" id="restoreAction"></button>
+      </form>
+    </dialog>
     <dialog id="help">
       <form method="dialog">
         <button class="close" data-msg="close"></button>
@@ -179,6 +199,9 @@
       <p data-msg="cleanupHelp"></p>
       <h3 data-msg="batch"></h3>
       <p data-msg="pairHelp"></p>
+      <h3 data-msg="history"></h3>
+      <p data-msg="backupPrivacy"></p>
+      <p data-msg="restoreHelp"></p>
       <h3 data-msg="snapshotHelp"></h3>
       <p data-msg="snapshotSteps"></p>
       <h3 data-msg="interrupted"></h3>
@@ -203,6 +226,7 @@
       <h2 data-msg="removeTitle"></h2>
       <p id="cleanName"></p>
       <div id="cleanItems"></div>
+      <p data-msg="backupPrivacy"></p>
       <p data-msg="removeHelp"></p>
       <form method="dialog" class="tools">
         <button value="cancel" data-msg="cancel"></button
@@ -212,6 +236,7 @@
     <dialog id="confirm">
       <h2 data-msg="writeTitle"></h2>
       <div id="changes"></div>
+      <p data-msg="backupPrivacy"></p>
       <p data-msg="writeHelp"></p>
       <form method="dialog" class="tools">
         <button value="cancel" data-msg="cancel"></button

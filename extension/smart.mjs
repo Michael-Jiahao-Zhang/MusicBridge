@@ -17,7 +17,7 @@ const base = (s) =>
   String(s || "")
     .normalize("NFKC")
     .replace(
-      /\s*(?:\(|\[)?(?:with|feat(?:uring)?\.?|ft\.?)\s+[^()[\]]+[)\]]?$/i,
+      /\s*(?:[(\[](?:with|feat(?:uring)?\.?|ft\.?)\s+[^()[\]]+[)\]]|\s+(?:feat(?:uring)?\.?|ft\.)\s+[^()[\]]+)$/i,
       "",
     )
     .trim();

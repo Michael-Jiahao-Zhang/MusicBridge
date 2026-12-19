@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize, rank } from "../extension/smart.mjs";
+import { normalize, rank, title } from "../extension/smart.mjs";
 import { match, resolve } from "../extension/engine.mjs";
 import { pairLists, remember } from "../extension/pairs.mjs";
 const track = (cid, fields = {}) => ({
@@ -90,4 +90,11 @@ test("Pairing skips ambiguous titles, supports reversed saved pairs and removes 
   assert.equal(pairLists(b, a, saved)[0].right.id, "a");
   assert.equal(pairLists(a, b, saved).length, 1);
   assert.deepEqual(remember(saved, b, b.lists[1], a, a.lists[0]), []);
+});
+
+test("Artist credit suffixes are stripped without truncating ordinary titles", () => {
+  assert.equal(title({ name: "Left Alone" }), "leftalone");
+  assert.equal(title({ name: "With You" }), "withyou");
+  assert.equal(title({ name: "Dance With Me" }), "dancewithme");
+  assert.equal(title({ name: "Sea (with Sky)" }), "sea");
 });

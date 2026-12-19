@@ -135,14 +135,16 @@ export async function removeRow(pid, cid, retained, expectedCount, occurrence) {
         ].includes(b.textContent.trim()),
     );
   const fail = { ok: false };
-  if (!onTarget() || !/^\d+$/.test(cid) || !/^\d+$/.test(retained)) return fail;
+  const undo = retained === null && expectedCount === 1 && occurrence === 0;
+  if (!onTarget() || !/^\d+$/.test(cid) || (!undo && !/^\d+$/.test(retained)))
+    return fail;
   for (let i = 0; i < 45; i++) {
     if (!onTarget()) return fail;
     const rows = matching(cid);
     if (
       rows.length === expectedCount &&
       rows[occurrence] &&
-      matching(retained).length >= (cid === retained ? 2 : 1)
+      (undo || matching(retained).length >= (cid === retained ? 2 : 1))
     ) {
       if (
         commands().length ||
@@ -169,7 +171,7 @@ export async function removeRow(pid, cid, retained, expectedCount, occurrence) {
           cmd.length !== 1 ||
           !row.isConnected ||
           matching(cid)[occurrence] !== row ||
-          !matching(retained).length ||
+          (!undo && !matching(retained).length) ||
           document.querySelector('input[type="checkbox"]:checked')
         )
           return fail;
