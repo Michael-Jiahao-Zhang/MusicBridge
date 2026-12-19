@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-msg="title"></title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <span class="brand"
+          ><img
+            src="icon48.png"
+            width="34"
+            height="34"
+            alt=""
+          />MusicBridge</span
+        ><span class="local" data-msg="local"></span
+        ><select id="language" data-aria-label="language">
+          <option lang="zh-Hans" value="zh">简体中文</option>
+          <option lang="en" value="en">English</option></select
+        ><button id="guide" data-msg="guide"></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1 data-msg="heading"></h1>
+          <p data-msg="intro"></p>
+        </div>
+        <button id="refresh" class="outline" data-msg="refresh"></button>
+      </div>
+      <section class="setup" id="setup">
+        <strong data-msg="setup"></strong>
+        <p id="hint" data-msg="hint"></p>
+        <div class="tools">
+          <button id="us" data-msg="usOpen"></button
+          ><button id="cn" data-msg="cnOpen"></button
+          ><button id="settings" data-msg="settings"></button
+          ><button id="trial" data-msg="demoUS"></button
+          ><button id="reverseTrial" data-msg="demoCN"></button>
+        </div>
+      </section>
+      <div class="pair">
+        <section>
+          <div class="label">
+            <span>A</span>
+            <h2 data-msg="source"></h2>
+            <button class="link" id="organize" data-msg="organize"></button
+            ><button class="link" id="save" data-msg="save"></button>
+          </div>
+          <label
+            ><span data-msg="sourceAccount"></span
+            ><select id="src"></select
+          ></label>
+          <label id="slab"
+            ><span data-msg="playlist"></span
+            ><select id="left"></select
+          ></label>
+          <label for="file" class="link file" data-msg="importFile"></label
+          ><input
+            type="file"
+            id="file"
+            accept="application/json,.json"
+            hidden
+          />
+        </section>
+        <button id="swap" class="swap" data-title="swap" data-aria-label="swap">
+          ⇄
+        </button>
+        <section>
+          <div class="label">
+            <span>B</span>
+            <h2 data-msg="destination"></h2>
+          </div>
+          <label
+            ><span data-msg="destAccount"></span
+            ><select id="dst"></select
+          ></label>
+          <label
+            ><span data-msg="editable"></span
+            ><select id="right"></select
+          ></label>
+          <input
+            id="name"
+            maxlength="120"
+            data-placeholder="namePlaceholder"
+            data-aria-label="newName"
+            hidden
+          />
+        </section>
+      </div>
+      <div class="toolbar">
+        <label class="check"
+          ><input type="checkbox" id="both" /><span
+            data-msg="both"
+          ></span></label
+        ><span id="policy" data-msg="policy"></span
+        ><button class="primary" id="preview" data-msg="preview"></button>
+      </div>
+      <div id="msg" role="status" aria-live="polite"></div>
+      <section id="cleanup" hidden>
+        <div class="bar">
+          <h2 id="cleanHeading" data-msg="organize"></h2>
+          <button id="cleanClose" data-msg="close"></button>
+        </div>
+        <p id="cleanIntro"></p>
+        <div id="cleanPanel">
+          <label
+            ><span data-msg="strategy"></span
+            ><select id="strategy">
+              <option value="popular" data-msg="popular"></option>
+              <option value="first" data-msg="first"></option>
+              <option value="manual" data-msg="manual"></option></select
+          ></label>
+          <p data-msg="rankHelp"></p>
+          <div id="groups"></div>
+          <div class="bar">
+            <h2 id="cleanCount"></h2>
+            <button
+              id="prepareClean"
+              class="primary"
+              data-msg="prepare"
+            ></button>
+          </div>
+        </div>
+      </section>
+      <section id="result" hidden>
+        <div class="bar">
+          <h2 id="summary" data-msg="summary"></h2>
+          <button id="sample" hidden data-msg="sample"></button
+          ><button id="report" data-msg="report"></button
+          ><button class="primary" id="sync" data-msg="confirmAdd"></button>
+        </div>
+        <details id="audit" hidden></details>
+        <div id="counts"></div>
+        <div id="rows"></div>
+        <div class="pager">
+          <button id="prev" data-msg="prev"></button><span id="page"></span
+          ><button id="next" data-msg="next"></button>
+        </div>
+      </section>
+      <footer data-msg="footer"></footer>
+    </main>
+    <dialog id="help">
+      <form method="dialog">
+        <button class="close" data-msg="close"></button>
+      </form>
+      <h2 data-msg="connect"></h2>
+      <ol>
+        <li data-msg="step1"></li>
+        <li data-msg="step2"></li>
+        <li data-msg="step3"></li>
+        <li data-msg="step4"></li>
+      </ol>
+      <h3 data-msg="organize"></h3>
+      <p data-msg="cleanupHelp"></p>
+      <h3 data-msg="snapshotHelp"></h3>
+      <p data-msg="snapshotSteps"></p>
+      <h3 data-msg="interrupted"></h3>
+      <p data-msg="interruptedSteps"></p>
+      <button id="reset" data-msg="reset"></button>
+    </dialog>
+    <dialog id="review">
+      <form method="dialog">
+        <button class="close" data-msg="close"></button>
+      </form>
+      <h2 data-msg="pick"></h2>
+      <p id="original"></p>
+      <form id="find">
+        <input id="term" required data-aria-label="term" /><button
+          class="primary"
+          data-msg="search"
+        ></button>
+      </form>
+      <div id="options"></div>
+    </dialog>
+    <dialog id="cleanConfirm">
+      <h2 data-msg="removeTitle"></h2>
+      <p id="cleanName"></p>
+      <div id="cleanItems"></div>
+      <p data-msg="removeHelp"></p>
+      <form method="dialog" class="tools">
+        <button value="cancel" data-msg="cancel"></button
+        ><button value="ok" class="primary" data-msg="remove"></button>
+      </form>
+    </dialog>
+    <dialog id="confirm">
+      <h2 data-msg="writeTitle"></h2>
+      <div id="changes"></div>
+      <p data-msg="writeHelp"></p>
+      <form method="dialog" class="tools">
+        <button value="cancel" data-msg="cancel"></button
+        ><button value="ok" class="primary" data-msg="start"></button>
+      </form>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

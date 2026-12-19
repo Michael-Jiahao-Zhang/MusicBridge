@@ -1,0 +1,64 @@
+# MusicBridge
+
+**English** · [简体中文](README.zh-CN.md) · [Download for Chrome](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip)
+
+MusicBridge is a free, open-source Chrome extension for syncing playlists between two Apple Music accounts, including the US and China storefronts. Preview what each account is missing, select the tracks you want, and confirm a one-way sync or two-way merge. You can also review duplicate recordings and pick which version to keep.
+
+The extension runs locally. It uses your Apple Music web sessions and requires no separate server, developer key, Spotify account or build step. Both accounts need access to their own Apple Music libraries.
+
+![Two-way preview for Night Drive, a fictional playlist in two regions](docs/preview-en.png)
+
+## Quick start
+
+1. [Download the extension](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip), unzip it to a permanent location and open `chrome://extensions` in desktop Chrome. Enable **Developer mode**, click **Load unpacked** and select the **extension** folder that contains `manifest.json`. Keep the folder in place.
+2. Open MusicBridge’s **Details** and turn on **Allow in Incognito** to work with both accounts at once. Reopen MusicBridge from the toolbar if its tab closes. For a read-only demo, click **Try US → China** or **Try China → US** to compare 30 public chart entries with an empty playlist.
+3. Sign in to [Apple Music](https://music.apple.com/) in a regular window for one account and in an Incognito window for the other. Enter login details only on Apple’s website. Keep both tabs open. Click **Refresh accounts**. Each account determines its own region.
+4. Select a source playlist in **A** and a destination in **B**. MusicBridge preselects a unique editable playlist with the same name when possible. You can also choose **New playlist**. Choose two editable playlists to enable **Two-way merge**.
+5. Click **Preview changes**. Review versions and deselect unwanted tracks. For a small first run, use **Select first 3**. Click **Review additions** and check the regions, names and counts before **Start sync**.
+6. Keep the tabs open until MusicBridge verifies the additions. Preview again to see the added tracks under **Already present**.
+
+The top-right language menu switches between English and 简体中文 and remembers your choice. Chinese browser locales start in Simplified Chinese. Other locales start in English. The switch preserves selections and leaves song names, artist names and playlist names as Apple supplied them.
+
+## How sync works
+
+- **Manual sync** appends missing songs in source order. It keeps existing tracks and their order. Removing a song from one side can make it eligible for addition again. There is no background schedule. Two-way sync runs sequentially, so a successful first direction stays in place if the second fails.
+- **Matching** uses catalog IDs, Apple’s cross-region equivalents and recording codes (ISRCs). It cross-checks matches in reverse. When title, artist, version markers and content rating agree and durations differ by at most three seconds, it skips similar recordings by default, even across albums. Metadata can be incomplete or misleading.
+- **Unmatched tracks** can be searched manually. Try another spelling or a translated title. Compare artist, album, duration and version. Local tracks may lack a catalog ID. Music videos and other unsupported items are skipped. An unmatched result alone cannot establish availability in a region.
+- **One account at a time** is possible with **Export snapshot**. Switch accounts, refresh and import the JSON file for one-way sync. Export a fresh snapshot for each run. **Export report** records a preview, separate from the result of a write.
+- **Interrupted sync** requires checking Apple Music first. Batches contain up to 50 songs. MusicBridge reads the destination back and never automatically retries a write. Wait for the library to update, refresh and preview again. Use **Help → Clear pending records** only after checking for duplicate risk. Browser restarts and extension reloads clear pending records.
+
+## Choose which version to keep
+
+Select an editable playlist in A and click **Find duplicates**. Cleanup changes A only. If B is a playlist with the same name, it can help identify songs with different regional titles.
+
+| Rule | Behavior |
+| --- | --- |
+| Most popular | Recommends the highest-ranked catalog ID already in the group using the artist’s top 100 songs for this region. If none ranks, the group is skipped. Identical catalog IDs default to the first entry. |
+| First in playlist | Keeps the earliest position in the current playlist order. |
+| Choose for each group | Starts with all groups skipped. Select individual versions to keep. |
+
+You can override any recommendation. Changing the rule resets your choices. Rankings can differ between regions and do not provide per-version play counts. Cleanup skips ambiguous groups and entries without verifiable IDs. It does not replace a single song with a different release.
+
+Use **Review removals** to check the list before confirming. MusicBridge opens the Apple Music playlist page and uses its **Remove from Playlist** command. Songs remain in your library. Leave the new tab untouched. MusicBridge checks the track order before and after each removal and stops if it cannot verify an action. Completed removals are not rolled back. Scan again when finished. Swap A and B to review the other account.
+
+## Privacy and permissions
+
+- Chrome grants scripting access to `https://music.apple.com/*`. Apple receives the necessary catalog lookups, search terms and playlist requests. MusicBridge does not read passwords, cookies or tokens, copy audio, or send data to a third-party server.
+- `storage.local` saves only the selected interface language. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the visible playlist information. Keep exported snapshots and reports private.
+- Removing the extension leaves downloaded files and Apple Music changes intact. MusicBridge is an independent project. Changes to Apple Music’s web interface or MusicKit can affect compatibility.
+
+## Development
+
+Run `npm test` with Node.js 20+ for dependency-free unit tests. Chrome loads the extension directly. After editing files, reload the extension at `chrome://extensions`.
+
+The optional browser test requires `playwright-core` and a Chrome for Testing binary that supports unpacked extensions. Set `CHROME_BIN` to the executable path and run `node tests/cleanup.browser.cjs`. The test uses a temporary profile and mock playlists without signing in.
+
+- `extension/app.mjs` manages previews, choices and confirmations.
+- `extension/engine.mjs` matches recordings and verifies sync batches.
+- `extension/apple.mjs` handles MusicKit calls and pagination.
+- `extension/cleanup.mjs` groups duplicates, ranks versions and verifies removals.
+- `extension/messages.mjs` and `extension/i18n.mjs` contain translations and language switching. Chrome uses `extension/_locales/` for the extension name and toolbar.
+
+Apple references include [catalog equivalents](https://developer.apple.com/documentation/applemusicapi/get-equivalent-ids-for-the-albums-3ce20), [ISRC lookup](https://developer.apple.com/documentation/applemusicapi/get-multiple-catalog-songs-by-isrc), [artist rankings](https://developer.apple.com/documentation/applemusicapi/artists/views-data.dictionary), [playlist creation](https://developer.apple.com/documentation/applemusicapi/create-a-new-library-playlist) and [adding tracks](https://developer.apple.com/documentation/applemusicapi/add-tracks-to-a-library-playlist).
+
+[MIT License](LICENSE)

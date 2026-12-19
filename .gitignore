@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.zip
+.env*
+MusicBridge-*.json
+*.pem
+*.key
+*.log
