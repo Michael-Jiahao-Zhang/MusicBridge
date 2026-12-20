@@ -6,3 +6,5 @@ MusicBridge-*.json
 *.pem
 *.key
 *.log
+
+dist/

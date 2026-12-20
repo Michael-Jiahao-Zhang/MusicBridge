@@ -1,12 +1,20 @@
 # MusicBridge
 
-**English** · [简体中文](README.zh-CN.md) · [Download for Chrome](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip)
+**English** · [简体中文](README.zh-CN.md) · [Download for Chrome](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip) · [Website](https://michael-jiahao-zhang.github.io/MusicBridge/) · [Privacy](https://michael-jiahao-zhang.github.io/MusicBridge/privacy.html)
 
 MusicBridge is a free, open-source Chrome extension for syncing playlists between two Apple Music accounts, including the US and China storefronts. Preview what each account is missing, select the tracks you want, and confirm a one-way sync or two-way merge. You can also review duplicate recordings and pick which version to keep.
 
 The extension runs locally. It uses your Apple Music web sessions and requires no separate server, developer key, Spotify account or build step. Both accounts need access to their own Apple Music libraries.
 
 ![Two-way preview for Night Drive, a fictional playlist in two regions](docs/preview-en.png)
+
+## First connection and upgrades in v0.7.0
+
+Try the offline demo without signing in. Connect for one session to keep manual backups and pairs in memory until Chrome exits or the extension reloads. Choose local storage for persistent backups and optional daily sync. Verify pending writes before upgrading. Previous schedules pause until you select local storage and resume them individually.
+
+Both modes can include Incognito playlist data. Closing an Incognito window alone does not erase it. Use **Data & privacy** to disconnect, switch modes or clear both stores. Switching leaves previous records in place. Resolve pending writes before clearing. Apple Music changes and exported files remain. References to persistent playlist history below apply to local mode.
+
+Matching uses the source recording as the reference. Inspect artist, album, runtime and available ISRC and catalog ID when choosing a version. A different candidate artist is flagged. Metadata search leaves conflicting ISRCs for manual review even when titles and artists match.
 
 ## Quick start
 
@@ -75,12 +83,12 @@ Before modifying a playlist, MusicBridge saves a local version with the original
 
 Review the entries and confirm. Use the same account and window type. An in-place undo requires an unchanged playlist ID, region, name and track sequence and the original editing permission. A different device editing the playlist can block rollback. If a write is interrupted, partial changes may remain. Check Apple Music before trying again. Unverified operations cannot be undone directly. Missing catalog IDs, unavailable recordings or changes to Apple's menu can prevent a restore.
 
-**Local privacy** — Backups include track metadata from regular and Incognito windows and persist in this Chrome profile’s extension IndexedDB after windows close. Anyone with access to the profile can view them. Use **Delete local record** to remove individual entries. Export anything you want to keep before removing the extension or clearing its storage.
+**Local privacy** — In local mode, backups include track metadata from regular and Incognito windows and persist in this Chrome profile’s extension IndexedDB after windows close. Anyone with access to the profile can view them. Use **Delete local record** to remove individual entries. Export anything you want to keep before removing the extension or clearing its storage.
 
 ## Privacy and permissions
 
 - Chrome grants scripting access to `https://music.apple.com/*`. Apple receives the necessary catalog lookups, search terms and playlist requests. MusicBridge does not read passwords, cookies or tokens, copy audio, or send data to a third-party server.
-- `storage.local` saves your interface language and explicitly remembered pairs of region and playlist IDs. `storage.session` temporarily holds metadata for unconfirmed sync batches. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the live preview. Local backups remain. Keep exported snapshots and reports private.
+- `storage.local` saves your interface language and explicitly remembered pairs of region and playlist IDs. `storage.session` temporarily holds metadata for unconfirmed sync batches and session-only pairs and backups. Both windows share a dashboard. Close the dashboard as well as the Incognito window to clear the live preview. Local backups remain. Keep exported snapshots and reports private.
 - Removing the extension leaves downloaded files and Apple Music changes intact. MusicBridge is an independent project. Changes to Apple Music’s web interface or MusicKit can affect compatibility.
 
 ## Development
@@ -101,3 +109,7 @@ The optional browser tests require `playwright-core` and a Chrome for Testing bi
 Apple references include [catalog equivalents](https://developer.apple.com/documentation/applemusicapi/get-equivalent-ids-for-the-albums-3ce20), [ISRC lookup](https://developer.apple.com/documentation/applemusicapi/get-multiple-catalog-songs-by-isrc), [artist rankings](https://developer.apple.com/documentation/applemusicapi/artists/views-data.dictionary), [playlist creation](https://developer.apple.com/documentation/applemusicapi/create-a-new-library-playlist) and [adding tracks](https://developer.apple.com/documentation/applemusicapi/add-tracks-to-a-library-playlist).
 
 [MIT License](LICENSE) · Offline character tables from opencc-js 1.4.2 are distributed under the [third-party terms](extension/vendor/THIRD_PARTY_LICENSES.md).
+
+## Packaging and store preparation
+
+With the same browser prerequisites, run `node tests/privacy.browser.cjs` to check consent, isolation and deletion. Use Python 3.9+ and `npm run package` for the unpacked install, store upload and submission kit ZIPs. Pushing a matching version tag publishes GitHub release assets. No workflow submits to Google. Read the [publisher checklist](store/README.md) and [Apple integration review](store/APPLE.md).

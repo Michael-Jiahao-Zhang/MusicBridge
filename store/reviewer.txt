@@ -1,0 +1,11 @@
+MusicBridge v0.7.0 • Review instructions
+
+1. Click the toolbar action. Select English if needed. On a fresh profile no connection is active. Choose Try offline demo without granting Incognito access. This uses packaged fictional data, no Apple requests or credentials.
+2. Expect 4 rows, 2 to add, 1 already present, 1 unmatched. Open the Echoes candidate. Willow Street is the source. Copper Bay is a different artist and was skipped. No sync button is available. Switch languages or export a local report.
+3. Connect for this session. Daily sync is unavailable. Data & privacy lets you disconnect, opt into persistent storage or clear playlist data. Neither storage option automatically enables scheduled writes.
+4. Optional live read-only test with no Apple login. Choose Try US → China in setup. An Apple Music tab opens if none exists. Live chart data and results can vary.
+5. Full live tests need two authorized Apple Music libraries in separate regular and Incognito windows with MusicBridge allowed in Incognito. Sign in only at music.apple.com. Use disposable, editable playlists with different songs. Refresh accounts, select both playlists, enable Two-way merge, preview, review and confirm additions. Check both lists and Backups and history. A second preview should not offer verified additions again.
+6. In local storage mode, select a pair, open Daily sync, set a time, enable and confirm. Run now or wait with both tabs open. Check status, pause and remove the schedule. Alerts can be delayed. Clear playlist data only after verifying writes. This does not undo Apple Music changes.
+7. Cleanup opens an Apple playlist and acts on its Remove from Playlist menu after confirmation. Test only on a disposable playlist with duplicate entries. No automatic cleanup runs.
+
+The demo never writes. Arrange any restricted test access privately via the dashboard.

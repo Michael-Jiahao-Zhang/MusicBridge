@@ -181,6 +181,8 @@ const ext = path.resolve(__dirname, "../extension");
         'html[lang^="' + lang + '"] main:not([inert])',
       );
     };
+    await Promise.all([page.waitForEvent("load"), page.click("#localMode")]);
+    await page.waitForSelector('body[data-mode="local"] main:not([inert])');
     await change("en");
     await click("refresh");
     console.log(

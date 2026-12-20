@@ -1,9 +1,9 @@
 {
   "extensionName": {
-    "message": "MusicBridge · 跨区歌单同步"
+    "message": "MusicBridge — Apple Music 跨区歌单同步"
   },
   "extensionDescription": {
-    "message": "在本机比较并补齐两个 Apple Music 歌单。支持双向合并、热门版本去重和本地歌单快照。"
+    "message": "在两个 Apple Music 账号间单向或双向同步歌单。支持版本对比、去重、本机备份、每日增量同步和未匹配歌曲自动重试。"
   },
   "openExtension": {
     "message": "打开 MusicBridge"

@@ -597,3 +597,63 @@ html:lang(en) #counts {
 #dailyTarget {
   overflow-wrap: anywhere;
 }
+
+body:not([data-mode]) main,
+body[data-mode=""] main > :not(#privacyPanel, #result, #msg, footer) {
+  display: none;
+}
+#privacyPanel {
+  margin: 32px 0 22px;
+}
+#privacyPanel .choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.choices > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  background: #f1f7f4;
+  border-radius: 16px;
+}
+.choices h3 {
+  margin: 0;
+}
+.choices p {
+  flex: 1;
+}
+#privacyPanel .tools {
+  flex-wrap: wrap;
+}
+#privacyPanel a {
+  font-size: 14px;
+  color: var(--green);
+}
+#privacyError:empty {
+  display: none;
+}
+#privacyError,
+#erase {
+  color: #913c20;
+}
+#sourceEvidence {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  #privacyPanel .choices {
+    grid-template-columns: 1fr;
+  }
+  header .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 0;
+  }
+  .bar .local {
+    display: none;
+  }
+}

@@ -15,6 +15,7 @@ export function setupDaily({
   invalidate,
   task,
   selection,
+  durable,
 }) {
   let pending,
     revision = 0;
@@ -176,14 +177,16 @@ export function setupDaily({
   }
   async function render() {
     const n = ++revision;
-    const jobs = await listJobs();
+    const jobs = durable ? await listJobs() : [];
     if (n !== revision) return;
     $("daily").textContent =
       tr("daily") + (jobs.length ? " · " + jobs.length : "");
     if ($("dailyPanel").hidden) return;
-    const pair = current();
+    const pair = durable ? current() : null;
     const clash = !!pair && overlap(pair.ends, jobs);
-    $("dailyPair").textContent = pair ? label(pair) : tr("dailyChoose");
+    $("dailyPair").textContent = pair
+      ? label(pair)
+      : tr(durable ? "dailyChoose" : "localRequired");
     $("dailyTime").disabled = $("addDaily").disabled = !pair || clash;
     $("dailySetup").querySelector("small").textContent = tr(
       clash ? "dailyOverlap" : "dailyScope",

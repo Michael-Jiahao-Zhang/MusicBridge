@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBridge · Playlist sync for Apple Music</title>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="icon" href="icon.png" />
+    <link rel="alternate" hreflang="zh-Hans" href="zh.html" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="brand"
+        ><img src="icon.png" width="36" height="36" alt="" />MusicBridge</a
+      >
+      <nav>
+        <a href="privacy.html">Privacy</a
+        ><a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge"
+          >GitHub ↗</a
+        ><a href="zh.html">简体中文</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Free & open source · Chrome</p>
+          <h1>Two regions.<br />One playlist.</h1>
+          <p>
+            Bring your Apple Music playlists together. Preview missing tracks,
+            check each recording and sync the versions you love.
+          </p>
+          <div class="cta">
+            <a
+              class="btn"
+              href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip"
+              >Download for Chrome ↓</a
+            ><a href="#install">Installation guide</a>
+          </div>
+        </div>
+        <img src="records.svg" alt="" />
+      </section>
+      <div class="features">
+        <section>
+          <b>01</b>
+          <h2>Hear the right version</h2>
+          <p>
+            Compare the artist, album, runtime and recording ID. A different
+            performance stays out of automatic sync.
+          </p>
+        </section>
+        <section>
+          <b>02</b>
+          <h2>Catch the next release</h2>
+          <p>
+            Schedule a daily check for new and unmatched songs. Keep both
+            accounts signed in. The dashboard can stay closed.
+          </p>
+        </section>
+        <section>
+          <b>03</b>
+          <h2>Choose what stays</h2>
+          <p>
+            Keep manual backups in memory for one session, or save them locally
+            for later. Check a preview before removing duplicates.
+          </p>
+        </section>
+      </div>
+      <div class="shots">
+        <figure>
+          <a href="preview-en.png"
+            ><img
+              src="preview-en.png"
+              loading="lazy"
+              alt="Compare playlists in both directions"
+          /></a>
+          <figcaption>Compare playlists in both directions ↗</figcaption>
+        </figure>
+        <figure>
+          <a href="daily-en.png"
+            ><img
+              src="daily-en.png"
+              loading="lazy"
+              alt="See which tracks will be retried"
+          /></a>
+          <figcaption>See which tracks will be retried ↗</figcaption>
+        </figure>
+      </div>
+      <section id="install" class="steps">
+        <h2>Install from GitHub</h2>
+        <ol>
+          <li>
+            Unzip the download. In desktop Chrome, open
+            <code>chrome://extensions</code>, enable Developer mode, click Load
+            unpacked and select the <code>extension</code> folder. Keep the
+            folder in place.
+          </li>
+          <li>
+            Open MusicBridge and try the offline demo. To use two accounts at
+            once, allow Incognito access in extension details. Sign in to Apple
+            Music in a regular window and an Incognito window.
+          </li>
+          <li>
+            Choose session or local storage, select your playlists and preview
+            changes. Only local mode supports schedules. Incognito playlist data
+            can remain after that window closes.
+          </li>
+        </ol>
+        <p>
+          Examples use fictional playlists. Some recordings may not be available
+          in both regions.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Independent project. Not affiliated with Apple or Google.</span>
+      <nav>
+        <a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/issues"
+          >Support</a
+        ><a href="privacy.html">Privacy policy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

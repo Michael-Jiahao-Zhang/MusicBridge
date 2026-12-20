@@ -1,3 +1,6 @@
+import { retention, dataStore, clearReceipts } from "./privacy.mjs";
+import { privacyUI } from "./privacy-ui.mjs";
+import { sampleCatalog } from "./demo.mjs";
 import { setupDaily } from "./schedule-ui.mjs";
 import { connectAccounts, receipt } from "./connection.mjs";
 import {
@@ -74,7 +77,9 @@ const labels = () => ({
 });
 let states = labels();
 let cleanPlan;
-let saved = (await chrome.storage.local.get("pairs")).pairs || [];
+const mode = await retention();
+const privacyText = privacyUI($, mode);
+let saved = mode ? (await (await dataStore()).get("pairs")).pairs || [] : [];
 let pairRows = [],
   batchMode = false;
 const paired = () => pairLists(account("src"), account("dst"), saved);
@@ -256,7 +261,7 @@ $("cn").onclick = () =>
 $("guide").onclick = () => $("help").showModal();
 $("reset").onclick = async () => {
   if (confirm(tr("clearConfirm"))) {
-    await chrome.storage.session.clear();
+    await clearReceipts();
     invalidate();
     $("help").close();
     status(tr("cleared"));
@@ -416,7 +421,7 @@ function show(isTrial) {
     : tr("summary");
   status(
     trial
-      ? tr("demoHelp")
+      ? tr(trial.offline ? "offlineHelp" : "demoHelp")
       : batchMode
         ? tr("batchReady", plans.filter((p) => !p.reverse).length)
         : tr(
@@ -475,7 +480,7 @@ $("pair").onclick = () =>
     if (!left || !right || a.snapshot) return;
     const forget = pinned();
     const pairs = remember(saved, a, left, b, right);
-    await chrome.storage.local.set({ pairs });
+    await (await dataStore()).set({ pairs });
     saved = pairs;
     invalidate();
     status(tr(forget ? "forgotten" : "paired"));
@@ -548,6 +553,21 @@ $("comparePairs").onclick = () =>
     batchMode = true;
     $("batchPanel").hidden = true;
     show(false);
+  });
+$("offline").onclick = () =>
+  task(async () => {
+    invalidate();
+    const { tracks, dest, api } = sampleCatalog();
+    plans = [
+      await makePlan(
+        { tracks, sf: "us" },
+        { tracks: dest },
+        { api, sf: "cn" },
+        null,
+        "Night Drive",
+      ),
+    ];
+    show({ from: "us", to: "cn", offline: true });
   });
 $("trial").onclick = () => demo("us", "cn");
 $("reverseTrial").onclick = () => demo("cn", "us");
@@ -751,7 +771,18 @@ $("next").onclick = () => {
 function review(p, r) {
   reviewing = { p, r };
   $("original").textContent =
-    r.track.name + " · " + subtitle(r.track) + " → " + area(p.sf);
+    [
+      r.track.name,
+      subtitle(r.track),
+      r.track.isrc ? "ISRC " + r.track.isrc : "",
+      r.track.cid ? "ID " + r.track.cid : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") +
+    " → " +
+    area(p.sf);
+  $("sourceEvidence").textContent =
+    tr("sourceEvidence") + " " + (!r.pick && r.reason ? tr(r.reason) : "");
   $("term").value = [r.track.name, r.track.artist].filter(Boolean).join(" ");
   options(r.options);
   $("review").showModal();
@@ -879,6 +910,7 @@ $("confirm").onclose = () => {
   );
 };
 const daily = setupDaily({
+  durable: mode === "local",
   $,
   area,
   node,
@@ -893,7 +925,8 @@ const daily = setupDaily({
     both: $("both").checked,
   }),
 });
-task(() => refresh());
+if (mode) task(() => refresh());
+else controls();
 
 $("organize").onclick = () =>
   task(async () => {
@@ -1090,6 +1123,7 @@ $("language").onchange = () =>
   task(async () => {
     const { value } = $("language");
     await changeLanguage(value);
+    privacyText();
     states = labels();
     const src = $("src").value,
       dst = $("dst").value,
@@ -1118,7 +1152,7 @@ $("language").onchange = () =>
       const oldPage = page,
         oldFilter = filter,
         expanded = $("audit").open;
-      if (trial) plans[0].name = tr("chartName");
+      if (trial && !trial.offline) plans[0].name = tr("chartName");
       show(trial);
       page = oldPage;
       filter = oldFilter;

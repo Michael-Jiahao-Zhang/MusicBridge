@@ -77,6 +77,8 @@ render()
     await page.goto(
       "chrome-extension://" + new URL(sw.url()).host + "/index.html",
     );
+    await Promise.all([page.waitForEvent("load"), page.click("#localMode")]);
+    await page.waitForSelector('body[data-mode="local"] main:not([inert])');
     try {
       await page.waitForSelector(
         "main:not([inert]) #left option[value='p.test']",

@@ -1,9 +1,9 @@
 {
   "extensionName": {
-    "message": "MusicBridge · Apple Music playlist sync"
+    "message": "MusicBridge — Playlist Sync for Apple Music"
   },
   "extensionDescription": {
-    "message": "Compare and sync Apple Music playlists across regions. Review duplicates, choose versions, and export snapshots on your device."
+    "message": "Sync playlists across Apple Music regions, check duplicates, compare recordings and retry missing songs on a daily schedule."
   },
   "openExtension": {
     "message": "Open MusicBridge"

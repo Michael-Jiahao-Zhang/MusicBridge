@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBridge · Apple Music 跨区歌单同步</title>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="icon" href="icon.png" />
+    <link rel="alternate" hreflang="en" href="index.html" />
+  </head>
+  <body>
+    <header>
+      <a href="zh.html" class="brand"
+        ><img src="icon.png" width="36" height="36" alt="" />MusicBridge</a
+      >
+      <nav>
+        <a href="privacy-zh.html">隐私政策</a
+        ><a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge"
+          >GitHub ↗</a
+        ><a href="index.html">English</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">免费开源 · Chrome 扩展</p>
+          <h1>两个地区，<br />同一份歌单。</h1>
+          <p>
+            把美区和国区的 Apple Music
+            歌单补齐。先预览差异，再核对录音版本，保留你喜欢的那一首。
+          </p>
+          <div class="cta">
+            <a
+              class="btn"
+              href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip"
+              >下载 Chrome 扩展 ↓</a
+            ><a href="#install">安装指南</a>
+          </div>
+        </div>
+        <img src="records.svg" alt="" />
+      </section>
+      <div class="features">
+        <section>
+          <b>01</b>
+          <h2>对照你收藏的版本</h2>
+          <p>
+            比较艺人、专辑、时长和录音编码。仅凭同名搜到的翻唱不会被自动加入。
+          </p>
+        </section>
+        <section>
+          <b>02</b>
+          <h2>等到歌曲重新可用</h2>
+          <p>
+            每天自动检查新增和未匹配歌曲。保持两个网页登录即可，扩展面板可以关闭。
+          </p>
+        </section>
+        <section>
+          <b>03</b>
+          <h2>自己决定保留什么</h2>
+          <p>
+            手动同步时可将备份留在本次会话，也可选择本机保存。整理重复前先确认保留哪个版本。
+          </p>
+        </section>
+      </div>
+      <div class="shots">
+        <figure>
+          <a href="preview-zh.png"
+            ><img src="preview-zh.png" loading="lazy" alt="双向比较歌单差异"
+          /></a>
+          <figcaption>双向比较歌单差异 ↗</figcaption>
+        </figure>
+        <figure>
+          <a href="daily-zh.png"
+            ><img
+              src="daily-zh.png"
+              loading="lazy"
+              alt="查看哪些歌曲会在下次重试"
+          /></a>
+          <figcaption>查看哪些歌曲会在下次重试 ↗</figcaption>
+        </figure>
+      </div>
+      <section id="install" class="steps">
+        <h2>从 GitHub 安装</h2>
+        <ol>
+          <li>
+            解压下载文件，在桌面 Chrome 打开
+            <code>chrome://extensions</code
+            >，启用开发者模式，选择「加载已解压的扩展程序」，选中
+            <code>extension</code> 文件夹。请勿移动该目录。
+          </li>
+          <li>
+            打开
+            MusicBridge，先看离线演示。同时连接两个账号时，请在扩展详情允许无痕访问，再在普通和无痕窗口中分别登录
+            Apple Music。
+          </li>
+          <li>
+            选择仅本次会话或本机保存，选定歌单后预览差异。每日同步需要本机保存。无痕窗口关闭后，歌单数据可能仍会保留。
+          </li>
+        </ol>
+        <p>示例使用虚构歌单。部分录音可能无法在两个地区同时播放。</p>
+      </section>
+    </main>
+    <footer>
+      <span>独立开源项目，与 Apple 或 Google 无隶属关系。</span>
+      <nav>
+        <a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/issues"
+          >反馈问题</a
+        ><a href="privacy-zh.html">隐私政策</a>
+      </nav>
+    </footer>
+  </body>
+</html>

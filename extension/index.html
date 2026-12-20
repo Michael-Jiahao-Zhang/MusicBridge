@@ -20,10 +20,44 @@
         ><select id="language" data-aria-label="language">
           <option lang="zh-Hans" value="zh">简体中文</option>
           <option lang="en" value="en">English</option></select
+        ><button id="privacy" data-msg="privacy" hidden></button
         ><button id="guide" data-msg="guide"></button>
       </div>
     </header>
     <main class="wrap">
+      <section id="privacyPanel" hidden>
+        <div class="bar">
+          <h2 id="modeTitle"></h2>
+          <button id="closePrivacy" data-msg="close"></button>
+        </div>
+        <p data-msg="accessNotice"></p>
+        <div class="choices">
+          <div>
+            <h3 data-msg="sessionLabel"></h3>
+            <p data-msg="sessionNote"></p>
+            <button id="sessionMode" data-msg="useSession"></button>
+          </div>
+          <div>
+            <h3 data-msg="localLabel"></h3>
+            <p data-msg="localNote"></p>
+            <button id="localMode" data-msg="useLocal"></button>
+          </div>
+        </div>
+        <p data-msg="incognitoNote"></p>
+        <div class="tools">
+          <button class="primary" id="offline" data-msg="offline"></button>
+          <a
+            id="policyLink"
+            target="_blank"
+            rel="noreferrer"
+            data-msg="policyLink"
+          ></a>
+          <button class="link" id="stopAccess" data-msg="stopAccess"></button>
+          <button class="link" id="erase" data-msg="erase"></button>
+        </div>
+        <p id="privacyError" role="alert"></p>
+      </section>
+
       <div class="heading">
         <div>
           <h1 data-msg="heading"></h1>
@@ -248,7 +282,9 @@
         <button class="close" data-msg="close"></button>
       </form>
       <h2 data-msg="pick"></h2>
+      <strong data-msg="sourceVersion"></strong>
       <p id="original"></p>
+      <div id="sourceEvidence"></div>
       <form id="find">
         <input id="term" required data-aria-label="term" /><button
           class="primary"

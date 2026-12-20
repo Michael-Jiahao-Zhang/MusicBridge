@@ -88,8 +88,9 @@ function compare(a, b) {
   const exact = normalize(a.name) === normalize(b.name);
   const album = !!a.album && normalize(a.album) === normalize(b.album);
   const id = known(a.artistId) && known(b.artistId) && artist;
-  const recording =
-    /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i.test(a.isrc) && a.isrc === b.isrc;
+  const validCode = (t) => /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i.test(t.isrc);
+  const comparable = validCode(a) && validCode(b);
+  const recording = comparable && a.isrc.toUpperCase() === b.isrc.toUpperCase();
   const sameVersion = variant(a, b);
   const score =
     50 * text +
@@ -112,6 +113,7 @@ function compare(a, b) {
   // Name similarity never establishes identity on its own.
   const reliable = recording && sameVersion && ms <= 2500;
   const strong =
+    !comparable &&
     exact &&
     text === 1 &&
     id &&
@@ -121,6 +123,8 @@ function compare(a, b) {
     !generic.has(lead(a)) &&
     !generic.has(lead(b)) &&
     normalize(a.artist) === normalize(b.artist);
+  if (artist && sameVersion && comparable && !recording)
+    reason = "otherRecording";
   if (reliable || strong) reason = reliable ? "isrcMatch" : "metaMatch";
   return { score, reason, text, artist, reliable, strong };
 }

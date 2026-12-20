@@ -98,3 +98,16 @@ test("Artist credit suffixes are stripped without truncating ordinary titles", (
   assert.equal(title({ name: "Dance With Me" }), "dancewithme");
   assert.equal(title({ name: "Sea (with Sky)" }), "sea");
 });
+
+test("Matching artist metadata cannot override two different recording codes", async () => {
+  const a = { ...src, isrc: "USAAA2000001" };
+  const b = { ...dest, isrc: "USAAA2000002" };
+  const [row] = await match([a], [], api([b]), "us", undefined, "cn");
+  assert.equal(row.pick, undefined);
+  assert.equal(row.options[0].matchInfo.reason, "otherRecording");
+  assert.equal(row.track.isrc, a.isrc);
+  assert.equal(
+    rank([a], [{ ...b, isrc: a.isrc.toLowerCase() }])[0].matchInfo.reliable,
+    true,
+  );
+});

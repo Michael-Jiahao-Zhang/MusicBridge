@@ -293,7 +293,7 @@ test("Restart recovers a read and keeps an interrupted write on hold until ackno
     blocked: true,
     next: 1,
   };
-  const local = { [key]: [read, write] };
+  const local = { [key]: [read, write], "musicbridge.retention.v1": true };
   const runtime = {
     storage: {
       local: {

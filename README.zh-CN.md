@@ -1,12 +1,20 @@
 # MusicBridge · Apple Music 跨区歌单同步
 
-[English](README.md) · **简体中文** · [下载 Chrome 扩展](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip)
+[English](README.md) · **简体中文** · [下载 Chrome 扩展](https://github.com/Michael-Jiahao-Zhang/MusicBridge/releases/latest/download/MusicBridge-Chrome.zip) · [中文官网](https://michael-jiahao-zhang.github.io/MusicBridge/zh.html) · [隐私政策](https://michael-jiahao-zhang.github.io/MusicBridge/privacy-zh.html)
 
 Chrome 桌面扩展，MIT 许可。用两个 Apple Music 网页会话比较歌单，将缺少的歌曲追加到现有或新建的歌单。无需服务器、Spotify、开发者密钥或编译。两个账号需要各自能访问 Apple Music 资料库。
 
 首次打开时，中文浏览器默认显示简体中文，其他语言默认显示英文。右上角可以随时切换，当前预览和勾选会保留。切换界面语言不会翻译歌曲、歌手或歌单名，也不会修改账号地区。
 
 ![用虚构歌单 Night Drive 演示美区与国区双向同步](docs/preview-zh.png)
+
+## v0.7.0 首次连接与升级
+
+先看「离线演示」即可用虚构歌曲体验匹配，无需登录。连接 Apple Music 时选择「仅限本次会话」或「允许本机保存」。前者只在 Chrome 会话内保留配对和备份，退出浏览器或重新加载扩展后清除。后者支持持久化备份和另行授权的每日计划。升级前请先核实所有待处理写入。升级后原计划会暂停，选择本机保存后可逐一恢复。
+
+两种模式都可能包含无痕数据，仅关闭无痕窗口不会清除。点「数据与隐私」可切换模式、停止连接或清除两种模式的歌单记录。切换模式不会搬移旧记录。待核实写入需要先处理。已下载的文件和 Apple Music 中的变更不受清除操作影响。下文关于长期保存的描述仅适用于本机保存模式。
+
+匹配以源歌单中的具体录音为准。选版本时可查看源艺人、专辑、时长及已有的 ISRC 和目录 ID。目标区候选艺人不符不会自动替换。搜索所得的候选即使艺人、歌名相同，录音编码冲突时也要手动选择。
 
 ## 安装与试用
 
@@ -73,13 +81,13 @@ Chrome 桌面扩展，MIT 许可。用两个 Apple Music 网页会话比较歌�
 
 在「备份与历史」中选择操作并核对确认。请使用原账号和相同类型的窗口。直接回滚需要之前的变更已核实、歌单仍可编辑，且地区、歌单 ID、名称和曲序未变。账号切换、其他设备修改、曲目下架或网页菜单变化都可能导致恢复停止。多步操作可能部分完成，遇到中断请先检查 Apple Music。
 
-**本地隐私**　普通和无痕窗口中的歌单备份都保存在当前 Chrome 配置的扩展 IndexedDB 中，关闭窗口后仍可见。同一浏览器配置的使用者可以查看。点击「删除本地记录」可逐条清理。卸载或清除扩展数据前，请先导出需要保留的备份。
+**本地隐私**　允许本机保存后，普通和无痕窗口中的歌单备份都存入当前 Chrome 配置的扩展 IndexedDB，关闭窗口后仍可见。同一浏览器配置的使用者可以查看。点击「删除本地记录」可逐条清理。卸载或清除扩展数据前，请先导出需要保留的备份。
 
 ## 数据与权限
 
 - `scripting` 和 `https://music.apple.com/*` 允许在已打开的网页内调用 MusicKit。网页会向 Apple 发送必要的目录 ID、录音编码、搜索词和歌单请求。扩展不读取密码、Cookie 或令牌，未接入第三方服务。
 - `storage.local` 保存界面语言和尚未取消的自定义配对（地区和歌单 ID）。扩展在 Chrome 工具栏中的名称和提示跟随浏览器语言。
-- `storage.session` 仅在当前浏览器会话中暂存未确认的写入信息。普通和无痕窗口会将选定歌单的元数据传至同一扩展页。关闭无痕窗口后，扩展页上仍可能显示已读信息，请同时关闭扩展页。导出文件包含个人歌单信息，请妥善保管。
+- `storage.session` 暂存未确认的写入信息，也用于仅本次会话模式的配对和备份。普通和无痕窗口会将选定歌单的元数据传至同一扩展页。关闭无痕窗口后，扩展页上仍可能显示已读信息，请同时关闭扩展页。导出文件包含个人歌单信息，请妥善保管。
 - 卸载时在扩展管理页移除 MusicBridge。已写入 Apple Music 的歌曲和已下载的文件会保留。
 
 ## 开发
@@ -103,3 +111,7 @@ Apple API 参考：[等价曲目](https://developer.apple.com/documentation/appl
 
 
 代码采用 [MIT 许可](LICENSE)。简繁字表来自 opencc-js 1.4.2，遵循[第三方许可](extension/vendor/THIRD_PARTY_LICENSES.md)。
+
+## 打包与商店准备
+
+运行 `node tests/privacy.browser.cjs` 可在临时 Chrome 配置中验证同意流程和清除保护。运行 `npm run package` 生成手动安装包、商店 ZIP 和上架资料包，需要 Python 3.9 以上版本。推送与版本相符的 v 标签会触发 GitHub 发布。不会向 Chrome 网上应用店提交。请阅读[上架清单](store/README.md)和 [Apple 接入评估](store/APPLE.md)。

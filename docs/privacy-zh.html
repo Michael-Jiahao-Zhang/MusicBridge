@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBridge · 隐私政策</title>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="icon" href="icon.png" />
+    <link rel="alternate" hreflang="en" href="privacy.html" />
+  </head>
+  <body>
+    <header>
+      <a href="zh.html" class="brand"
+        ><img src="icon.png" width="36" height="36" alt="" />MusicBridge</a
+      >
+      <nav>
+        <a href="privacy-zh.html">隐私政策</a
+        ><a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge"
+          >GitHub ↗</a
+        ><a href="privacy.html">English</a>
+      </nav>
+    </header>
+    <main>
+      <article class="copy">
+        <div class="eyebrow">
+          MusicBridge &nbsp; / &nbsp; v0.7.0 &nbsp; · &nbsp; 2026-12-19
+        </div>
+        <h1>隐私政策</h1>
+        <p>
+          MusicBridge 是由 Michael-Jiahao-Zhang
+          维护的独立开源扩展，用于比较、同步和管理 Apple Music
+          歌单。离线演示使用虚构数据，不会请求 Apple Music。
+        </p>
+        <h2>扩展会读取哪些信息</h2>
+        <p>
+          选择连接模式后，扩展面板会查找普通窗口以及你允许访问的无痕窗口中的
+          music.apple.com
+          标签页，检查登录状态、窗口类型、账号地区、歌单名称、标识及编辑权限。比较或管理歌单时会读取曲序、歌曲名称、艺人、专辑、目录和资料库标识、录音编码、时长、内容分级与可播放状态。导入快照时会读取你选中的文件。标签页标识用于把操作发送到相应窗口。
+        </p>
+        <h2>数据的使用和传输</h2>
+        <p>
+          扩展在 Apple Music 网页中运行随包提供的代码，使用页面现有的 MusicKit
+          会话。向 Apple
+          查询曲库或搜索时会发送歌名、艺人、地区及相关标识。公开榜单试用也会向
+          Apple
+          发出请求。跨区匹配可能通过另一账号查询源歌单中的歌曲信息。只有你确认操作或单独授权每日计划后，扩展才会向
+          Apple 提交歌单变更。整理重复会操作 Apple
+          网页的歌单菜单。扩展不复制音频、不读取密码、不提取 Cookie
+          或登录令牌，也不跟踪其他网站的浏览活动。
+        </p>
+        <p>
+          开发者不会收到你的歌单数据。扩展没有分析追踪或广告，不出售数据，也不将数据用于信用评估。相关信息只用于上述歌单功能。Apple
+          按照其<a href="https://www.apple.com/legal/privacy/">隐私政策</a
+          >处理自身服务请求。
+        </p>
+        <h2>保存期限与选择</h2>
+        <p>
+          仅本次会话模式在 Chrome 扩展内存中保留配对与写入前备份，退出
+          Chrome、重新加载、停用或移除扩展后清除。此模式不运行每日计划。两种模式的待核实写入记录都仅在会话中暂存。语言偏好保存在本机，连接选择按照所选模式保留。
+        </p>
+        <p>
+          本机保存模式通过 Chrome 扩展本地存储和 IndexedDB，在当前 Chrome
+          个人资料中保留配对、备份和操作记录。单独启用的每日计划会保留窗口类型、地区、歌单名称与标识、曲目标识、重试信息和运行状态。面板关闭后，计划仍可访问已登录的两个网页，重试未匹配歌曲并追加已确认版本。移除计划会删除进度和队列，备份则保留至删除。
+        </p>
+        <p>
+          两种模式均可能包含无痕数据。仅关闭无痕窗口不会清除面板、内存或本机存储中的这些信息。能访问此
+          Chrome
+          个人资料的人可能看到它们。关闭面板可丢弃预览。切换模式不迁移或删除原有记录。「停止连接」会停止自动连接并暂停计划，不会退出
+          Apple 账号。
+        </p>
+        <h2>查看与清除</h2>
+        <p>
+          在「备份与历史」中可查看并逐条删除当前模式的备份。「数据与隐私」中的「清除歌单数据」会删除两种模式下的备份、配对、计划与重试记录，并停止连接。如有待核实写入，请先检查
+          Apple
+          Music，再通过「使用说明」处理未完成批次，或在「每日同步」中检查暂停的计划。移除扩展会删除扩展本地存储。这些操作不会撤回
+          Apple Music 的变更，也不会删除已导出文件，请自行管理这些文件。
+        </p>
+        <h2>网站与联系方式</h2>
+        <p>
+          本站为静态网站，不使用分析追踪。GitHub Pages 出于安全目的记录访问
+          IP，详见
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            >GitHub 隐私声明</a
+          >。隐私问题与请求可通过
+          <a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/issues"
+            >MusicBridge 项目支持</a
+          >联系维护者。问题公开可见，请勿发布密码、账号详情、私人歌单或导出文件。
+        </p>
+        <p>
+          MusicBridge 对从 Google API 获取的信息的使用和传输遵循
+          <a
+            href="https://developer.chrome.com/docs/webstore/program-policies/limited-use"
+            >Chrome 网上应用店用户数据政策及其中的有限使用要求</a
+          >。
+        </p>
+      </article>
+    </main>
+    <footer>
+      <span>独立开源项目，与 Apple 或 Google 无隶属关系。</span>
+      <nav>
+        <a href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/issues"
+          >反馈问题</a
+        ><a href="privacy-zh.html">隐私政策</a>
+      </nav>
+    </footer>
+  </body>
+</html>

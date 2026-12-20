@@ -1,0 +1,276 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #132f30;
+  background: #f6f8f4;
+  font:
+    17px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    sans-serif;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+main,
+header,
+footer {
+  max-width: 1176px;
+  margin: auto;
+  padding-inline: 32px;
+}
+header,
+nav,
+footer,
+.brand,
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+header,
+footer {
+  justify-content: space-between;
+  padding-block: 22px;
+}
+.brand {
+  font-weight: 760;
+  letter-spacing: -0.9px;
+  font-size: 23px;
+  gap: 10px;
+}
+.brand img {
+  border-radius: 10px;
+}
+a {
+  color: #165b50;
+  text-underline-offset: 4px;
+}
+header a,
+footer a,
+.cta a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+nav,
+footer {
+  font-size: 15px;
+}
+.hero {
+  background: #0e3331;
+  color: #f6fff8;
+  border-radius: 32px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  position: relative;
+  padding: 72px 52px;
+}
+.hero div {
+  z-index: 1;
+}
+.hero img {
+  position: absolute;
+  width: 76%;
+  right: -10%;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 17%,
+    black 84%,
+    transparent
+  );
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+h1 {
+  font-size: clamp(41px, 4.7vw, 66px);
+  line-height: 1.06;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+:lang(zh) h1 {
+  line-height: 1.19;
+  letter-spacing: -0.035em;
+}
+.eyebrow {
+  font:
+    650 13px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+  color: #206655;
+  margin-bottom: 20px;
+}
+.hero .eyebrow {
+  color: #b7f8b1;
+}
+.hero p:not(.eyebrow) {
+  color: #dcebe2;
+  max-width: 430px;
+  margin: 25px 0 30px;
+  font-size: 18px;
+}
+.cta {
+  gap: 19px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.cta a {
+  color: white;
+}
+.cta .btn {
+  background: #b7f8b1;
+  color: #102f30;
+  padding: 12px 20px;
+  border-radius: 30px;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  padding: 56px 12px;
+}
+.features h2 {
+  font-size: 23px;
+  letter-spacing: -0.028em;
+  line-height: 1.23;
+  margin: 4px 0 12px;
+}
+.features b {
+  color: #397567;
+  font:
+    600 14px ui-monospace,
+    monospace;
+}
+.features p,
+.copy p,
+.steps li {
+  color: #435d58;
+}
+.shots {
+  padding: 44px;
+  background: #e6f0e9;
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font-size: 15px;
+  margin-top: 14px;
+}
+.shots img {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #1a403b15;
+}
+.steps,
+.copy {
+  margin: 64px auto;
+  max-width: 780px;
+}
+.steps h2 {
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+li {
+  padding: 5px 0;
+}
+footer {
+  border-top: 1px solid #c9d7d1;
+  color: #4d6861;
+}
+.copy h1 {
+  font-size: 50px;
+  margin-bottom: 26px;
+}
+.copy h2 {
+  font-size: 23px;
+  margin: 31px 0 8px;
+  letter-spacing: -0.02em;
+}
+.copy p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 940px) {
+  .hero {
+    padding: 40px;
+    display: block;
+  }
+  .hero img {
+    display: block;
+    width: 100%;
+    position: static;
+    height: auto;
+    margin: 18px 0 -16px;
+    mask-image: radial-gradient(ellipse 70% 68%, black 50%, transparent 82%);
+  }
+  .hero p:not(.eyebrow) {
+    max-width: 650px;
+  }
+  .features {
+    gap: 24px;
+  }
+}
+@media (max-width: 720px) {
+  main,
+  header,
+  footer {
+    padding-inline: 18px;
+  }
+  .hero {
+    padding: 29px 24px;
+    border-radius: 20px;
+  }
+  .features,
+  .shots {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 32px 15px;
+  }
+  header,
+  footer {
+    gap: 12px;
+  }
+  nav {
+    gap: 18px;
+  }
+  .copy,
+  .steps {
+    margin: 33px auto;
+  }
+  .copy h1 {
+    font-size: 38px;
+  }
+  .hero h1 {
+    font-size: 40px;
+  }
+  .hero p:not(.eyebrow) {
+    font-size: 16px;
+  }
+  .hero img {
+    width: 120%;
+    margin-inline: -10%;
+  }
+  .cta {
+    font-size: 14px;
+    gap: 12px;
+  }
+}

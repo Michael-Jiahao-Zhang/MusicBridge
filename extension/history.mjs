@@ -22,7 +22,8 @@ async function transaction(operation) {
     db.close();
   }
 }
-export const historyDB = {
+export const clearVersions = () => transaction((store) => store.clear());
+const disk = {
   put: (entry) => transaction((store) => store.put(entry)),
   get: (id) => transaction((store) => store.get(id)),
   remove: (id) => transaction((store) => store.delete(id)),
@@ -31,6 +32,31 @@ export const historyDB = {
       (a, b) => b.time - a.time,
     ),
 };
+import { retention } from "./privacy.mjs";
+// Session backups use a separate key per version, never copied to disk on opt-in.
+const temporary = {
+  put: (entry) =>
+    chrome.storage.session.set({ ["version/" + entry.id]: entry }),
+  get: async (id) =>
+    (await chrome.storage.session.get("version/" + id))["version/" + id],
+  remove: (id) => chrome.storage.session.remove("version/" + id),
+  list: async () =>
+    Object.entries(await chrome.storage.session.get(null))
+      .filter(([key]) => key.startsWith("version/"))
+      .map(([, v]) => v)
+      .sort((a, b) => b.time - a.time),
+};
+async function selectedStore() {
+  const mode = await retention();
+  if (!mode) throw Error(tr("privacyRequired"));
+  return mode === "local" ? disk : temporary;
+}
+export const historyDB = Object.fromEntries(
+  ["list", "get", "put", "remove"].map((method) => [
+    method,
+    async (...args) => (await selectedStore())[method](...args),
+  ]),
+);
 const fields = [
   "id",
   "type",

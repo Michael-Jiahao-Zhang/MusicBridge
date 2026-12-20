@@ -1,0 +1,14 @@
+Compare and sync playlists between two Apple Music accounts, including accounts in different regions. MusicBridge is a free, independent, open-source Chrome extension.
+
+See what each playlist is missing before you make a change. Append selected songs in one direction or merge both ways. Compare multiple pairs, check possible duplicates and choose the recordings to keep. A shared title alone never authorizes a replacement.
+
+Choose how to connect
+• Try a read-only offline demo with fictional tracks, without signing in.
+• For two live accounts, enable Allow in Incognito for MusicBridge and keep one Apple Music tab signed in per window type. You can also export a playlist snapshot and switch accounts.
+• Use session-only storage for manual sync or allow local storage for persistent backups and optional daily schedules. Closing an Incognito window alone does not erase its playlist data.
+
+Daily sync is off by default. After the first comparison it checks new and unresolved songs. It adds only playable matches supported by catalog IDs, Apple equivalence or recording codes. Daily sync never deletes tracks. Keep Chrome running and both tabs signed in. Availability varies by region.
+
+After you connect, MusicBridge accesses signed-in music.apple.com tabs, reads regions and playlist metadata, and sends search terms, song identifiers and authorized changes to Apple. Schedules can do this with the dashboard closed. Data & privacy lets you disconnect or clear local playlist data. No analytics, ads or developer server. Exports are your responsibility.
+
+Live use requires Apple Music library access and depends on the Apple Music web player. MusicBridge does not copy audio or unlock restricted recordings. It is not affiliated with Apple or Google.

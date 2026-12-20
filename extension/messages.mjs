@@ -1,5 +1,67 @@
 // Each entry pairs Simplified Chinese with English. Placeholders hold user data.
 export const messages = {
+  privacy: ["数据与隐私", "Data & privacy"],
+  privacyTitle: [
+    "选择如何连接 Apple Music",
+    "Choose how to connect to Apple Music",
+  ],
+  localActive: ["已启用本机保存", "Saving on this device"],
+  sessionActive: ["仅限本次浏览器会话", "Session only"],
+  accessNotice: [
+    "点击下方任一连接按钮后，扩展会在打开面板时读取已登录的 Apple Music 网页中的地区和歌单列表。比较时会读取曲目，向 Apple 发送歌名、艺人和曲目标识进行查询。确认同步、整理或恢复后才会修改歌单。",
+    "Connecting allows MusicBridge to read regions and playlist lists from signed-in Apple Music tabs when this dashboard opens. Comparisons read tracks and send titles, artists and IDs to Apple. Playlist changes require your approval for sync, cleanup or restore.",
+  ],
+  sessionLabel: ["仅限本次会话", "Session only"],
+  sessionNote: [
+    "可手动同步。备份和配对保存在内存中，退出 Chrome 或重新加载扩展后清除。无法使用每日同步。",
+    "Sync manually. Backups and pairs stay in memory until Chrome exits or the extension reloads. Daily sync is unavailable.",
+  ],
+  localLabel: ["允许本机保存", "Save on this device"],
+  localNote: [
+    "备份和配对会保留在此 Chrome 个人资料中，直到你删除。可另行授权每日计划，自动读写歌单并保存进度与重试队列。",
+    "Keep backups and pairs in this Chrome profile until deleted. Separately enabled daily schedules can read and update playlists automatically and save progress and retries.",
+  ],
+  incognitoNote: [
+    "两种模式都可能包含无痕窗口的歌单信息，关闭无痕窗口不会立即清除。切换模式不迁移或删除旧数据。扩展不读取密码，也不向开发者发送歌单。",
+    "Both modes can include Incognito playlist data. Closing Incognito windows alone does not erase it. Changing modes leaves previous data in place. The extension does not read passwords or send playlists to its developer.",
+  ],
+  useSession: ["连接 · 仅本次会话", "Connect for this session"],
+  useLocal: ["连接并允许本机保存", "Connect and save locally"],
+  offline: ["先看离线演示", "Try offline demo"],
+  offlineHelp: [
+    "演示使用虚构歌曲，无需登录，也不会修改歌单。",
+    "Fictional songs. No sign-in or playlist changes.",
+  ],
+  policyLink: ["隐私政策 ↗", "Privacy policy ↗"],
+  stopAccess: ["停止连接", "Disconnect"],
+  erase: ["清除歌单数据", "Clear playlist data"],
+  eraseConfirm: [
+    "永久删除此扩展中两种模式的全部备份、配对、计划和重试记录，并停止连接？将无法回滚。Apple Music 歌单、已导出文件和语言偏好不受影响。",
+    "Permanently delete backups, pairs, schedules and retries in both modes and disconnect? Undo history will be lost. Apple Music, exported files and language preferences are unaffected.",
+  ],
+  eraseBlocked: [
+    "存在未核实的写入。请先核对 Apple Music，在每日同步或使用说明中处理待核实记录。",
+    "Verify pending writes in Apple Music first. Review Daily sync or Help before clearing.",
+  ],
+  changeConfirm: [
+    "将重新加载面板，未提交的选择会丢失。离开本机保存模式将暂停全部计划，需手动恢复。继续吗？",
+    "Reload the dashboard and discard unsaved selections? Leaving local mode pauses all schedules until you resume them.",
+  ],
+  privacyRequired: ["请先选择连接模式。", "Choose a connection mode first."],
+  privacyFailed: [
+    "设置未能完成。请重新打开面板检查数据和存储空间。",
+    "Could not finish this action. Reopen the dashboard and check storage.",
+  ],
+  localRequired: [
+    "每日同步需要本机保存。请在「数据与隐私」中选择。",
+    "Daily sync requires local storage. Choose Save on this device in Data & privacy.",
+  ],
+  sourceVersion: ["源歌单版本", "Source version"],
+  sourceEvidence: [
+    "以源歌单的录音为准。下方比较的是目标区可播放版本。",
+    "The source recording is the reference. Compare playable versions in the destination region below.",
+  ],
+
   daily: ["每日同步", "Daily sync"],
   dailyHelp: [
     "按本机时间运行。保持 Chrome 运行，普通和无痕窗口各登录一个 Apple Music 账号并保留网页。无需打开插件面板。错过时间会补跑一次。",
@@ -92,8 +154,8 @@ export const messages = {
 
   history: ["备份与历史", "Backups and history"],
   backupPrivacy: [
-    "写入前自动在此浏览器保存歌单和变更记录，包括无痕窗口中的歌单。关闭无痕窗口后仍可查看，可在历史中删除。",
-    "Before each write, this browser saves a local playlist backup and change log, including Incognito playlists. They remain visible after Incognito closes. Remove them from history at any time.",
+    "写入前自动备份，包括无痕窗口数据。仅显示当前模式的历史。会话备份在退出 Chrome 或重新加载扩展后清除，本机备份保留到删除。",
+    "Writes require a backup, including Incognito data. History shows the current mode. Session backups expire on Chrome exit or extension reload. Local backups remain until deleted.",
   ],
   restoreHelp: [
     "回滚前会检查账号、歌单和曲序。撤销同步只移出本次追加项。撤销清理会在末尾补回记录。要重建原曲序请选择「恢复为副本」。",
@@ -158,6 +220,10 @@ export const messages = {
     "正在搜索 {0} 区曲库 · {1} / {2}",
     "Searching the {0} catalog · {1} / {2}",
   ],
+  otherRecording: [
+    "艺人相同，但录音编码不同，请核对版本",
+    "Same artist, different ISRC. Check the recording.",
+  ],
   otherArtist: [
     "艺人不同，请核实翻唱或同名曲",
     "Different artist. Check for a cover or a different song.",
@@ -179,10 +245,13 @@ export const messages = {
     "Some lookups failed. Try again later.",
   ],
   noArtist: [
-    "未核实原唱，未选用其他艺人版本",
-    "Original artist unverified. Other artists skipped.",
+    "目标区候选的艺人信息与源歌单不符，已跳过",
+    "Artist details in the destination catalog differ from the source. Skipped.",
   ],
-  noRecording: ["未找到可核实的录音", "No verified recording found"],
+  noRecording: [
+    "目标区未找到与源歌单一致的可播放录音",
+    "No matching playable recording found in the destination region",
+  ],
   savePair: ["记住配对", "Remember pair"],
   forgetPair: ["忘记配对", "Forget pair"],
   paired: ["已在本机记住这对歌单。", "Pair saved on this device."],

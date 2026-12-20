@@ -1,7 +1,11 @@
 import { connectAccounts } from "./connection.mjs";
 import { bind, syncDelta } from "./delta.mjs";
 
-const storeKey = "musicbridge.daily.v1";
+import {
+  persistent,
+  pauseSchedules,
+  scheduleKey as storeKey,
+} from "./privacy.mjs";
 export const alarmName = "musicbridge.daily";
 const safetyAlarm = "musicbridge.wake";
 export const validTime = (time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
@@ -120,6 +124,10 @@ export async function arm(jobs, alarms = chrome.alarms, now = Date.now()) {
     await alarms.create(safetyAlarm, { periodInMinutes: 15 });
 }
 async function locked(command) {
+  if (!(await persistent())) {
+    await pauseSchedules();
+    return "localRequired";
+  }
   const jobs = await listJobs();
   const save = () => chrome.storage.local.set({ [storeKey]: jobs });
   // Holding the exclusive write lock means a previous in-flight status
