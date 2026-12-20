@@ -141,3 +141,35 @@ test("目录 ID 完全相同，未上榜也只保留首条", async () => {
   assert.deepEqual(indices, [2, 1]);
   assert.equal(raw[0], list[0]);
 });
+
+test("Duplicate labels distinguish catalog identity, compatible ISRCs and text-only matches", () => {
+  const a = t(1, "First");
+  const b = t(2, "Second");
+  const basis = (x, y) => groups([x, y])[0]?.basis;
+  assert.equal(basis(a, { ...a, name: "Localized title" }), "catalogDuplicate");
+  assert.equal(basis(a, b), "recordingDuplicate");
+  assert.equal(basis(a, { ...b, isrc: "USXYZ2233334" }), "differentCodes");
+  assert.equal(
+    basis(a, { ...b, isrc: undefined, name: "ＳＯＮＧ！", artist: "SINGER" }),
+    "textDuplicate",
+  );
+  const local = { ...a, cid: undefined, isrc: undefined };
+  assert.equal(groups([local, b])[0].exact, false);
+  assert.equal(basis(a, { ...b, name: "Song (Live)" }), undefined);
+  assert.equal(basis(a, { ...b, ms: a.ms + 5000 }), undefined);
+  assert.equal(
+    basis(a, { ...b, isrc: undefined, artist: "Another artist" }),
+    undefined,
+  );
+});
+test("Mixed groups never promote a name-only match to a confirmed recording", () => {
+  const a = t(1, "A");
+  const [group] = groups([
+    a,
+    { ...a },
+    t(2, "B"),
+    { ...t(3, "C"), isrc: undefined },
+  ]);
+  assert.equal(group.basis, "textDuplicate");
+  assert.equal(group.exact, false);
+});

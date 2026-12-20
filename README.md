@@ -58,6 +58,8 @@ Keep Chrome running with both Apple Music tabs signed in. The dashboard can be c
 
 ## Choose which version to keep
 
+Cleanup counts identical catalog tracks, recordings with matching ISRCs and compatible version, rating and duration, and groups that need review. Text matching handles script variants, character width, case, spaces and punctuation. A group containing a text-only match stays in review. Popularity helps choose what to keep and does not prove recording identity.
+
 Select an editable playlist in A and click **Find duplicates**. Cleanup changes A only. If B is a playlist with the same name, it can help identify songs with different regional titles.
 
 | Rule | Behavior |

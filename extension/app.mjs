@@ -27,6 +27,7 @@ import {
   match,
   reconcile,
   duplicates,
+  duplicateBasis,
   resolve,
   apply,
   readSnapshot,
@@ -393,7 +394,7 @@ function audit() {
   el.hidden = false;
   el.append(node("summary", tr("audit", entries.length)));
   el.append(node("p", tr("auditHelp")));
-  for (const { sf, track, other, exact, list } of entries) {
+  for (const { sf, track, other, list } of entries) {
     const row = node("div", "", "song");
     row.append(
       node(
@@ -401,7 +402,7 @@ function audit() {
         area(sf) +
           (batchMode ? " · " + list : "") +
           " · " +
-          (exact ? tr("sameId") : tr("near")),
+          tr(duplicateBasis(track, other)),
         "badge",
       ),
       details(other),
@@ -995,12 +996,7 @@ function displayGroups() {
   $("groups").replaceChildren();
   for (const [i, g] of sets.entries()) {
     const block = node("fieldset");
-    block.append(
-      node(
-        "legend",
-        g.items[0].name + " · " + (g.exact ? tr("exact") : tr("near")),
-      ),
-    );
+    block.append(node("legend", g.items[0].name + " · " + tr(g.basis)));
     for (const [j, t] of [...g.items, null].entries()) {
       const choice = t ? j : -1,
         label = node("label", undefined, "song"),
@@ -1113,10 +1109,16 @@ $("cleanConfirm").onclose = () => {
 function describeCleanup() {
   const { size, sets, warning } = cleanPlan;
   $("cleanHeading").textContent = area(cleanPlan.sf) + " · " + cleanPlan.name;
+  const identical = sets.filter((g) => g.basis === "catalogDuplicate").length;
+  const recordings = sets.filter(
+    (g) => g.basis === "recordingDuplicate",
+  ).length;
   $("cleanIntro").textContent =
     size +
     tr(size === 1 ? "entryOne" : "entries") +
-    (sets.length ? tr("found", sets.length) : tr("noDuplicates")) +
+    (sets.length
+      ? tr("found", identical, recordings, sets.length - identical - recordings)
+      : tr("noDuplicates")) +
     (warning ? tr("rankWarning") : "");
 }
 $("language").onchange = () =>

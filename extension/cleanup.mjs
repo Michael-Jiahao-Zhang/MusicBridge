@@ -1,5 +1,5 @@
 import { tr } from "./i18n.mjs";
-import { duplicates, signature } from "./engine.mjs";
+import { duplicateBasis, duplicates, signature } from "./engine.mjs";
 import { sleep } from "./apple.mjs";
 
 // Anchor every group to one recording. Don't merge by transitive similarity.
@@ -20,7 +20,19 @@ export function groups(tracks, other = []) {
     const supported =
       g.items.every((t) => /^\d+$/.test(t.cid)) &&
       g.items.every((t) => used.get(t) === 1);
-    return { ...g, indices, supported };
+    const bases = g.items
+      .slice(1)
+      .map((item) => duplicateBasis(g.items[0], item));
+    const basis = g.exact
+      ? bases.includes("recordingDuplicate")
+        ? "recordingDuplicate"
+        : "catalogDuplicate"
+      : bases.includes("differentCodes")
+        ? "differentCodes"
+        : bases.includes("near")
+          ? "near"
+          : "textDuplicate";
+    return { ...g, indices, supported, basis };
   });
 }
 export async function rankings(api, sf, sets) {

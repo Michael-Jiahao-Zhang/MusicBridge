@@ -106,6 +106,7 @@ render()
       await page.waitForSelector("#groups fieldset");
       const selected = () => page.locator("#groups input:checked").inputValue();
       assert.equal(await selected(), "1");
+      assert.match(await page.innerText("#groups"), /相同录音 · ISRC 一致/);
       await page.selectOption("#strategy", "first");
       assert.equal(await selected(), "0");
       await page.selectOption("#strategy", "manual");
@@ -117,7 +118,7 @@ render()
       assert.equal(await page.inputValue("#strategy"), "manual");
       assert.match(
         await page.innerText("#cleanIntro"),
-        /Possible duplicate groups/,
+        /Same track · 0\. Same recording · 1\. Review · 0/,
       );
       assert.match(await page.innerText("#groups"), /Artist’s top songs #1/);
       assert.equal(await page.inputValue("#left"), "p.test");

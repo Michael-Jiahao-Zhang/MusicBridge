@@ -451,7 +451,22 @@ export const messages = {
     "同一录音可能收录在不同专辑。下方只列出线索，不会删除已有歌曲。",
     "The same recording may appear on different albums. This preview leaves existing tracks untouched.",
   ],
-  sameId: ["相同标识", "Same ID"],
+  catalogDuplicate: [
+    "相同曲目 · 目录 ID 一致",
+    "Same track · matching catalog ID",
+  ],
+  recordingDuplicate: [
+    "相同录音 · ISRC 一致",
+    "Same recording · matching ISRC",
+  ],
+  differentCodes: [
+    "录音编码不同 · 请核对版本",
+    "Different ISRCs · check versions",
+  ],
+  textDuplicate: [
+    "歌名、艺人一致，时长接近 · 待确认",
+    "Matching title and artist, similar length · review",
+  ],
   near: ["疑似同曲", "Possible match"],
   demo: ["只读试用 · ", "Read-only demo · "],
   demoHelp: [
@@ -523,12 +538,12 @@ export const messages = {
   ],
   entries: [" 条记录，", " entries. "],
   found: [
-    "发现 {0} 组疑似重复。仅整理当前歌单。",
-    "Possible duplicate groups · {0}. Only this playlist will change.",
+    "相同曲目 {0} 组，相同录音 {1} 组，待确认 {2} 组。仅整理当前歌单。",
+    "Same track · {0}. Same recording · {1}. Review · {2}. Only this playlist will change.",
   ],
   noDuplicates: ["未发现重复录音。", "No duplicate recordings found."],
   pending: ["待移出 {0} 条", "Entries to remove · {0}"],
-  exact: ["相同录音标识", "Same recording ID"],
+
   keep: ["保留 #", "Keep #"],
   rank: ["艺人热门 #", "Artist’s top songs #"],
   skipGroup: ["暂不处理这一组", "Skip this group"],

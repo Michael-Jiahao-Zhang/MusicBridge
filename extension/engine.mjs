@@ -266,6 +266,26 @@ export async function candidates(api, sf, track, term) {
   );
   return rank([track], result);
 }
+// The UI separates matching strings from recording evidence. Only compare
+// IDs from the same catalog or compatible ISRCs as confirmed duplicates.
+export function duplicateBasis(a, b) {
+  if (catalog(a) && catalog(a) === catalog(b)) return "catalogDuplicate";
+  if (recording(a) && recording(a) === recording(b) && compatible(a, b))
+    return "recordingDuplicate";
+  if (recording(a) && recording(b) && recording(a) !== recording(b))
+    return "differentCodes";
+  if (
+    clean(a.name) &&
+    clean(a.name) === clean(b.name) &&
+    clean(a.artist) &&
+    clean(a.artist) === clean(b.artist) &&
+    sameArtist(a, b) &&
+    compatible(a, b) &&
+    duration(a, b) <= 1200
+  )
+    return "textDuplicate";
+  return "near";
+}
 export function duplicates(tracks, otherRegion = []) {
   const aliases = new Map(
     otherRegion.filter((t) => catalog(t)).map((t) => [catalog(t), t]),
@@ -283,7 +303,14 @@ export function duplicates(tracks, otherRegion = []) {
       localized.add(alias);
       original.set(alias, t);
     }
-    if (other) pairs.push({ track: t, other, exact: !!exact });
+    if (other) {
+      const basis = duplicateBasis(t, other);
+      pairs.push({
+        track: t,
+        other,
+        exact: basis === "catalogDuplicate" || basis === "recordingDuplicate",
+      });
+    }
     seen.add(t);
   }
   return pairs;
