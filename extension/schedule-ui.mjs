@@ -5,6 +5,7 @@ import {
   listJobs,
   overlap,
   validTime,
+  validInterval,
 } from "./scheduler.mjs";
 
 export function setupDaily({
@@ -23,10 +24,76 @@ export function setupDaily({
     ends
       .map((e) => area(e.sf) + " · " + e.name + " (" + e.pid.slice(-5) + ")")
       .join(both ? " ⇄ " : " → ");
+  const preset = [0, 30, 60, 300, 900, 1800, 3600];
+  const frequency = ({ intervalSeconds: s, time }) =>
+    s === 30
+      ? tr("nearLive")
+      : s === 60
+        ? tr("oneMinute")
+        : s
+          ? tr("minutesEvery", s / 60)
+          : tr("dailyTime") + " " + time;
+  function timing(container, config = {}, isNew = false) {
+    const { time = "09:00", intervalSeconds = 0 } = config;
+    const select = node("select");
+    select.ariaLabel = tr("frequency");
+    for (const seconds of preset)
+      select.add(
+        new Option(
+          seconds ? frequency({ intervalSeconds: seconds }) : tr("dailyTime"),
+          String(seconds),
+        ),
+      );
+    select.add(new Option(tr("customInterval"), "custom"));
+    select.value = preset.includes(intervalSeconds)
+      ? String(intervalSeconds)
+      : "custom";
+    const clock = node("input");
+    clock.type = "time";
+    clock.value = time;
+    clock.ariaLabel = tr("dailyTime");
+    const minutes = node("input");
+    minutes.type = "number";
+    minutes.min = "1";
+    minutes.max = "1440";
+    minutes.step = "1";
+    minutes.ariaLabel = tr("customMinutes");
+    minutes.value = String(
+      config.minutes ?? (intervalSeconds >= 60 ? intervalSeconds / 60 : 10),
+    );
+    const custom = node("label");
+    custom.append(minutes, node("span", tr("minuteUnit")));
+    const toggle = () => {
+      clock.hidden = select.value !== "0";
+      custom.hidden = select.value !== "custom";
+    };
+    select.onchange = toggle;
+    if (isNew) {
+      select.id = "frequency";
+      clock.id = "dailyTime";
+      minutes.id = "customMinutes";
+    }
+    container.replaceChildren(select, clock, custom);
+    toggle();
+    return () => {
+      const intervalSeconds =
+        select.value === "custom"
+          ? minutes.valueAsNumber * 60
+          : Number(select.value);
+      if (
+        !validInterval(intervalSeconds) ||
+        (!custom.hidden && !minutes.checkValidity())
+      )
+        return null;
+      const time = clock.hidden ? "09:00" : clock.value;
+      return validTime(time) ? { intervalSeconds, time } : null;
+    };
+  }
+  let newTiming;
   const date = (ms) =>
     new Date(ms).toLocaleString(document.documentElement.lang, {
       dateStyle: "short",
-      timeStyle: "short",
+      timeStyle: "medium",
     });
   const notice = (key, error = false) => {
     $("dailyStatus").textContent = key ? tr(key) : "";
@@ -65,12 +132,29 @@ export function setupDaily({
   function confirmAction(job, action, key, note) {
     pending =
       action === "add"
-        ? { action, ends: job.ends, both: job.both, time: job.time }
-        : { action, id: job.id, checked: action === "resume" && !!job.blocked };
+        ? {
+            action,
+            ends: job.ends,
+            both: job.both,
+            time: job.time,
+            intervalSeconds: job.intervalSeconds,
+          }
+        : action === "time"
+          ? {
+              action,
+              id: job.id,
+              time: job.time,
+              intervalSeconds: job.intervalSeconds,
+            }
+          : {
+              action,
+              id: job.id,
+              checked: action === "resume" && !!job.blocked,
+            };
     $("dailyTitle").textContent = tr(key);
     $("dailyOK").textContent = tr(key);
     $("dailyNote").textContent = tr(note);
-    $("dailyTarget").textContent = label(job) + " · " + job.time;
+    $("dailyTarget").textContent = label(job) + " · " + frequency(job);
     $("dailyPrivacy").hidden = action === "remove";
     $("dailyConfirm").returnValue = "cancel";
     $("dailyConfirm").showModal();
@@ -82,16 +166,16 @@ export function setupDaily({
   };
   $("addDaily").onclick = () => {
     const job = current(),
-      time = $("dailyTime").value;
-    if (!job || !validTime(time)) {
+      schedule = newTiming();
+    if (!job || !schedule) {
       notice("dailyTimeError", true);
       return;
     }
-    confirmAction({ ...job, time }, "add", "dailyAdd", "dailyConsent");
+    confirmAction({ ...job, ...schedule }, "add", "dailyAdd", "dailyConsent");
   };
   function card(job) {
     const row = node("article", null, "versionRow");
-    row.append(node("strong", label(job)));
+    row.append(node("strong", label(job) + " · " + frequency(job)));
     if (["dailyWriting", "dailyRunning"].includes(job.status)) {
       row.append(node("p", tr(job.status)));
       return row;
@@ -137,15 +221,19 @@ export function setupDaily({
       row.append(details);
     }
     const controls = node("div", null, "tools");
-    const input = node("input");
-    input.type = "time";
-    input.value = job.time;
-    input.ariaLabel = tr("dailyTime");
+    const editor = node("div", null, "timing");
+    const value = timing(editor, job);
     const update = button(tr("dailyUpdate"), () => {
-      if (!validTime(input.value)) return notice("dailyTimeError", true);
-      send({ action: "time", id: job.id, time: input.value });
+      const schedule = value();
+      if (!schedule) return notice("dailyTimeError", true);
+      confirmAction(
+        { ...job, ...schedule },
+        "time",
+        "dailyUpdate",
+        "changeTiming",
+      );
     });
-    controls.append(input, update);
+    controls.append(editor, update);
     if (job.blocked || job.paused) {
       controls.append(
         button(tr("dailyResume"), () =>
@@ -187,7 +275,10 @@ export function setupDaily({
     $("dailyPair").textContent = pair
       ? label(pair)
       : tr(durable ? "dailyChoose" : "localRequired");
-    $("dailyTime").disabled = $("addDaily").disabled = !pair || clash;
+    newTiming = timing($("newTiming"), newTiming?.() || {}, true);
+    for (const control of $("newTiming").querySelectorAll("input,select"))
+      control.disabled = !pair || clash;
+    $("addDaily").disabled = !pair || clash;
     $("dailySetup").querySelector("small").textContent = tr(
       clash ? "dailyOverlap" : "dailyScope",
     );

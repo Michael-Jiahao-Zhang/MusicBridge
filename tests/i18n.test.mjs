@@ -66,3 +66,13 @@ test("Manifest labels exist for English and Simplified Chinese", async () => {
       assert.ok(strings[key].message);
   }
 });
+
+test("Translation keys are unique so frequency labels cannot mask saved-pair labels", async () => {
+  const keys = Array.from(
+    (await read("messages.mjs")).matchAll(/^  (\w+):/gm),
+    (m) => m[1],
+  );
+  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(translate("en", "customInterval"), "Custom interval");
+  assert.equal(translate("en", "custom"), "Saved");
+});

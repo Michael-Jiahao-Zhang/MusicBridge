@@ -3,7 +3,7 @@
     "message": "MusicBridge — Playlist Sync for Apple Music"
   },
   "extensionDescription": {
-    "message": "Sync playlists across Apple Music regions, check duplicates, compare recordings and retry missing songs on a daily schedule."
+    "message": "Sync playlists across Apple Music regions, check duplicates, compare recordings and retry missing songs on a custom schedule."
   },
   "openExtension": {
     "message": "Open MusicBridge"

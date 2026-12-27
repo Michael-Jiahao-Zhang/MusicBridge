@@ -32,7 +32,7 @@ Compare and maintain a user's Apple Music playlists across their own accounts an
 ## Permission justifications · 权限理由
 
 - **scripting** runs bundled functions in Apple Music tabs. The main-world bridge invokes the page's existing MusicKit session. A separate isolated script interacts with playlist rows for user-confirmed removals. No code is downloaded by the extension.
-- `https://music.apple.com/*` restricts tab discovery and the above scripts to the Apple Music web player. This is required for playlist metadata, catalog queries, verification, explicitly approved changes and optional daily checks. No access to other browsing sites is requested.
+- `https://music.apple.com/*` restricts tab discovery and the above scripts to the Apple Music web player. This is required for playlist metadata, catalog queries, verification, explicitly approved changes and optional scheduled checks. No access to other browsing sites is requested.
 - **storage** remembers language and consent. Session storage holds temporary pairs, backups and pending receipts. Optional local storage persists pairs and schedules including retry progress. Persistent backup history uses extension IndexedDB.
 - **alarms** wakes the worker for explicitly enabled local schedules, catch-up checks and retries. Schedules start disabled.
 - **Incognito** is optional and user-granted in Chrome. Spanning mode lets one dashboard compare two separately signed-in windows. An export and import path is available.

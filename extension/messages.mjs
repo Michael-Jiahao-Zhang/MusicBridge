@@ -13,13 +13,13 @@ export const messages = {
   ],
   sessionLabel: ["仅限本次会话", "Session only"],
   sessionNote: [
-    "可手动同步。备份和配对保存在内存中，退出 Chrome 或重新加载扩展后清除。无法使用每日同步。",
-    "Sync manually. Backups and pairs stay in memory until Chrome exits or the extension reloads. Daily sync is unavailable.",
+    "可手动同步。备份和配对保存在内存中，退出 Chrome 或重新加载扩展后清除。无法使用自动同步。",
+    "Sync manually. Backups and pairs stay in memory until Chrome exits or the extension reloads. Automatic sync is unavailable.",
   ],
   localLabel: ["允许本机保存", "Save on this device"],
   localNote: [
-    "备份和配对会保留在此 Chrome 个人资料中，直到你删除。可另行授权每日计划，自动读写歌单并保存进度与重试队列。",
-    "Keep backups and pairs in this Chrome profile until deleted. Separately enabled daily schedules can read and update playlists automatically and save progress and retries.",
+    "备份和配对会保留在此 Chrome 个人资料中，直到你删除。可另行授权同步计划，自动读写歌单并保存进度与重试队列。",
+    "Keep backups and pairs in this Chrome profile until deleted. Separately enabled schedules can read and update playlists automatically and save progress and retries.",
   ],
   incognitoNote: [
     "两种模式都可能包含无痕窗口的歌单信息，关闭无痕窗口不会立即清除。切换模式不迁移或删除旧数据。扩展不读取密码，也不向开发者发送歌单。",
@@ -40,8 +40,8 @@ export const messages = {
     "Permanently delete backups, pairs, schedules and retries in both modes and disconnect? Undo history will be lost. Apple Music, exported files and language preferences are unaffected.",
   ],
   eraseBlocked: [
-    "存在未核实的写入。请先核对 Apple Music，在每日同步或使用说明中处理待核实记录。",
-    "Verify pending writes in Apple Music first. Review Daily sync or Help before clearing.",
+    "存在未核实的写入。请先核对 Apple Music，在自动同步或使用说明中处理待核实记录。",
+    "Verify pending writes in Apple Music first. Review Automatic sync or Help before clearing.",
   ],
   changeConfirm: [
     "将重新加载面板，未提交的选择会丢失。离开本机保存模式将暂停全部计划，需手动恢复。继续吗？",
@@ -53,8 +53,8 @@ export const messages = {
     "Could not finish this action. Reopen the dashboard and check storage.",
   ],
   localRequired: [
-    "每日同步需要本机保存。请在「数据与隐私」中选择。",
-    "Daily sync requires local storage. Choose Save on this device in Data & privacy.",
+    "自动同步需要本机保存。请在「数据与隐私」中选择。",
+    "Automatic sync requires local storage. Choose Save on this device in Data & privacy.",
   ],
   sourceVersion: ["源歌单版本", "Source version"],
   sourceEvidence: [
@@ -62,10 +62,28 @@ export const messages = {
     "The source recording is the reference. Compare playable versions in the destination region below.",
   ],
 
-  daily: ["每日同步", "Daily sync"],
+  daily: ["自动同步", "Automatic sync"],
   dailyHelp: [
     "按本机时间运行。保持 Chrome 运行，普通和无痕窗口各登录一个 Apple Music 账号并保留网页。无需打开插件面板。错过时间会补跑一次。",
     "Runs on local time. Keep Chrome running with both Apple Music tabs signed in, one regular and one Incognito. The dashboard can be closed. Missed runs catch up once.",
+  ],
+  frequency: ["同步频率", "Frequency"],
+  nearLive: ["每 30 秒 · 接近实时", "Every 30 seconds · Near real-time"],
+  oneMinute: ["每 1 分钟", "Every minute"],
+  minutesEvery: ["每 {0} 分钟", "Every {0} minutes"],
+  customInterval: ["自定义间隔", "Custom interval"],
+  customMinutes: [
+    "自定义间隔，1 到 1440 分钟",
+    "Custom interval, 1 to 1440 minutes",
+  ],
+  minuteUnit: ["分钟", "min"],
+  intervalNote: [
+    "间隔模式在上次完成后计时，最快每 30 秒检查新增。未匹配歌曲每隔至少 6 小时重试，点「立即运行」可提前重查。短间隔会增加网络和电量消耗，Chrome 或 Apple 可能延迟更新。",
+    "Intervals start after completion. Check additions as often as every 30 seconds. Unresolved songs wait at least 6 hours in interval mode. Run now retries them sooner. Short intervals use more power and data. Chrome or Apple may delay updates.",
+  ],
+  changeTiming: [
+    "只更改检查时间或频率，保留同步方向、进度、重试队列和暂停状态。间隔按确认时间重新起算。",
+    "Only the timing changes. Direction, progress, retries and pause status stay intact. The next interval starts on confirmation.",
   ],
   dailyTime: ["每天", "Every day"],
   dailyScope: [
@@ -76,7 +94,7 @@ export const messages = {
     "请先在上方选择两个账号和已有的歌单。",
     "Choose two accounts and existing playlists above.",
   ],
-  dailyAdd: ["启用每日同步", "Enable daily sync"],
+  dailyAdd: ["启用自动同步", "Enable automatic sync"],
   dailyConsent: [
     "首次运行会检查全部歌曲，包括之前手动跳过的歌曲，以后只检查新增和未匹配歌曲。仅自动追加经目录 ID、Apple 等价关系或录音编码确认的版本，不传递删除、不改顺序。手动预览仍可比较全部歌曲。",
     "The first run checks all tracks, including those skipped in manual previews. Later runs check additions and unresolved tracks. Only catalog ID, Apple equivalent or ISRC matches are added automatically. No deletions or reordering. Manual preview still compares all tracks.",
@@ -85,7 +103,10 @@ export const messages = {
     "启用后将按此方向自动写入，无需逐次确认。进度、重试清单和写入前备份保存在本机，包含无痕窗口数据。",
     "Scheduled writes in this direction will run without further confirmation. Progress, retry queues and pre-write backups stay on this device, including Incognito data.",
   ],
-  dailyTimeError: ["请选择有效的本地时间。", "Choose a valid local time."],
+  dailyTimeError: [
+    "请选择有效时间或输入 1 到 1440 的整数分钟。",
+    "Choose a valid time or enter 1 to 1440 whole minutes.",
+  ],
   dailyOverlap: [
     "此歌单已有计划。请在下方管理，或先移除旧计划。",
     "A playlist is already scheduled. Manage or remove its schedule below.",
@@ -105,25 +126,25 @@ export const messages = {
   ],
   dailyDone: ["增量检查完成。", "Incremental check complete."],
   dailyOffline: [
-    "未连接原账号或歌单已更名、权限变化。请检查两个网页，30 分钟后重试。",
-    "Original account, playlist name or permissions unavailable. Check both tabs. Retrying in 30 minutes.",
+    "未连接原账号或歌单已更名、权限变化。请检查两个网页，稍后自动重试。",
+    "Original account, playlist name or permissions unavailable. Check both tabs. Will retry automatically.",
   ],
   dailyFailed: [
-    "未能完成检查。请核对连接、歌单和本地存储，30 分钟后重试。",
-    "Check failed. Verify tabs, playlists and local storage. Retrying in 30 minutes.",
+    "未能完成检查。请核对连接、歌单和本地存储，稍后自动重试。",
+    "Check failed. Verify tabs, playlists and local storage. Will retry automatically.",
   ],
   dailyChanged: [
-    "任务状态已改变，请重新打开每日同步。",
-    "Schedule changed. Reopen Daily sync.",
+    "任务状态已改变，请重新打开自动同步。",
+    "Schedule changed. Reopen Automatic sync.",
   ],
   dailyResumed: [
     "已恢复，按下次计划运行。",
     "Resumed for the next scheduled time.",
   ],
-  dailySaved: ["已更新每日同步设置。", "Daily sync settings updated."],
+  dailySaved: ["已更新自动同步设置。", "Automatic sync settings updated."],
   dailyError: [
-    "未能确认任务状态，请重新打开每日同步检查。",
-    "Could not verify the schedule. Reopen Daily sync to check.",
+    "未能确认任务状态，请重新打开自动同步检查。",
+    "Could not verify the schedule. Reopen Automatic sync to check.",
   ],
   dailyPaused: ["已暂停", "Paused"],
   dailyPlanned: [
@@ -136,8 +157,8 @@ export const messages = {
     "上次完成 {0} · 新检查 {1} 首 · 重试 {2} 首 · 已添加 {3} 首",
     "Last success {0} · New tracks checked {1} · Retried {2} · Added {3}",
   ],
-  dailyQueue: ["下次重试 · {0} 首", "Retry queue · {0}"],
-  dailyUpdate: ["更新时间", "Update time"],
+  dailyQueue: ["待重试 · {0} 首", "Retry queue · {0}"],
+  dailyUpdate: ["更新频率", "Update schedule"],
   dailyResume: ["恢复计划", "Resume"],
   dailyCheck: [
     "请先在 Apple Music 和历史记录中核实上次写入。确认后将解除暂停，下一次会重新读取歌单并检查未完成的歌曲。",
@@ -150,7 +171,7 @@ export const messages = {
     "仅清除此任务、增量进度和重试队列，保留备份和歌单。重新添加任务时会从完整比较开始。",
     "Remove this schedule, baseline and queue. Backups and playlists stay intact. A new schedule starts with a full comparison.",
   ],
-  dailyEmpty: ["尚未启用每日同步。", "No schedules yet."],
+  dailyEmpty: ["尚未启用自动同步。", "No schedules yet."],
 
   history: ["备份与历史", "Backups and history"],
   backupPrivacy: [

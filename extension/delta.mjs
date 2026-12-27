@@ -24,17 +24,21 @@ function uniqueSongs(tracks) {
   }
   return songs;
 }
-export function selectDelta(raw, previous) {
+export function selectDelta(raw, previous, now = Infinity) {
   const seen = new Set(previous?.seen);
-  const retries = new Set(previous?.pending?.map((t) => t.key));
+  const retries = new Map(previous?.pending?.map((t) => [t.key, t]));
   const songs = uniqueSongs(raw);
+  let deferred;
   const incoming = [],
     pending = [];
   for (const [key, item] of songs) {
-    if (retries.has(key)) pending.push(item);
-    else if (!seen.has(key)) incoming.push(item);
+    const retry = retries.get(key);
+    if (retry) {
+      if (retry.retryAfter > now) (deferred ??= []).push(retry);
+      else pending.push(item);
+    } else if (!seen.has(key)) incoming.push(item);
   }
-  return { incoming, pending };
+  return { incoming, pending, ...(deferred ? { deferred } : {}) };
 }
 export function bind(job, accounts) {
   const bound = job.ends.map(({ window, sf, pid, name }, i) => {
@@ -56,7 +60,7 @@ export function bind(job, accounts) {
   return bound;
 }
 const certain = (r) => ["ID", "Apple", "ISRC"].includes(r.method);
-function queue(rows) {
+function queue(rows, retryAfter) {
   return rows
     .filter(
       (r) =>
@@ -64,6 +68,7 @@ function queue(rows) {
         (r.state === "add" && !certain(r)),
     )
     .map((r) => ({
+      ...(retryAfter ? { retryAfter } : {}),
       key: identity(r.track),
       name: r.track.name,
       artist: r.track.artist,
@@ -78,11 +83,22 @@ async function readSide(end, account) {
   if ((await api.region()) !== end.sf) throw Error("region");
   return api.tracks(end.pid);
 }
-export async function calculate(job, accounts) {
+export async function calculate(
+  job,
+  accounts,
+  { now = Date.now(), manual = false } = {},
+) {
   const bound = bind(job, accounts);
   if (!bound) return null;
   const raw = await Promise.all(bound.map((a, i) => readSide(job.ends[i], a)));
-  const deltas = raw.map((list, i) => selectDelta(list, job.state?.[i]));
+  const retryAfter = job.intervalSeconds ? now + 6 * 3600000 : 0;
+  const deltas = raw.map((list, i) =>
+    selectDelta(
+      list,
+      job.state?.[i],
+      manual || !job.intervalSeconds ? Infinity : now,
+    ),
+  );
   const stats = { fresh: 0, retried: 0, added: 0 };
   for (const d of deltas.slice(0, job.both ? 2 : 1)) {
     stats.fresh += d.incoming.length;
@@ -150,7 +166,12 @@ export async function calculate(job, accounts) {
     };
     if (resolve(verified, plan.dest).length) plans.push(plan);
   }
-  const state = raw.map((tracks, i) => checkpoint(tracks, queue(rows[i])));
+  const state = raw.map((tracks, i) =>
+    checkpoint(tracks, [
+      ...(deltas[i].deferred || []),
+      ...queue(rows[i], retryAfter),
+    ]),
+  );
   return { plans, state, stats, bound, raw };
 }
 
@@ -176,11 +197,13 @@ export async function syncDelta(
   job,
   accounts,
   barrier,
-  { db, receipts = receipt, wait } = {},
+  { db, receipts = receipt, wait, now, manual } = {},
 ) {
-  const ctx = await calculate(job, accounts);
+  const ctx = await calculate(job, accounts, { now, manual });
   if (!ctx) return null;
   const { plans, stats, state } = ctx;
+  // Do not fetch both playlists twice more on every unchanged interval.
+  if (!stats.fresh && !stats.retried) return { stats, state };
   await recheck(job, ctx);
   for (const plan of plans) await guard(plan);
   for (const p of plans) {

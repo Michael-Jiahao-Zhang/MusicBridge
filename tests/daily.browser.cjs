@@ -264,6 +264,35 @@ const ext = path.resolve(__dirname, "../extension");
     assert.equal(job.time, time);
     assert.equal(job.both, true);
     assert.equal(job.state, undefined);
+    const edit = async (value, expected) => {
+      const row = page.locator("#dailyJobs article");
+      await row.locator("select").selectOption(value);
+      if (value === "custom")
+        await row.locator("input[type=number]").fill(String(expected / 60));
+      await row.locator("button").first().click();
+      const preview = await page.innerText("#dailyTarget");
+      assert.match(
+        preview,
+        new RegExp(String(value === "custom" ? expected / 60 : expected)),
+      );
+      await page.click("#dailyOK");
+      for (
+        let i = 0;
+        i < 60 && (await read()).intervalSeconds !== expected;
+        i++
+      )
+        await page.waitForTimeout(100);
+      console.log(
+        "edit",
+        expected,
+        (await read()).intervalSeconds,
+        await page.innerText("#dailyStatus"),
+      );
+      await page.waitForSelector("main:not([inert]) #dailyJobs article");
+      assert.equal((await read()).intervalSeconds, expected);
+    };
+    await edit("custom", 420);
+    await edit("30", 30);
     const alarmAt = (await alarm()).scheduledTime;
     await page.close();
     assert.ok(alarmAt - Date.now() < 90000);
@@ -291,6 +320,26 @@ const ext = path.resolve(__dirname, "../extension");
     await page.locator("#dailyJobs summary").click();
     assert.match(await page.innerText("#dailyJobs"), /Echoes/);
     await tracks("release");
+    const secondAlarm = (await alarm()).scheduledTime;
+    assert.ok(secondAlarm - Date.now() < 35000);
+    await page.close();
+    await new Promise((done) =>
+      setTimeout(done, Math.max(0, secondAlarm - Date.now()) + 5500),
+    );
+    page = await ctx.newPage();
+    await page.goto(open);
+    await page.waitForSelector(
+      "main:not([inert]) #left option[value='p.test']",
+      { state: "attached" },
+    );
+    await click("daily");
+    assert.deepEqual((await read()).stats, { fresh: 1, retried: 0, added: 1 });
+    assert.deepEqual((await tracks()).cn, ["2", "3", "5"]);
+    assert.equal((await read()).state[0].pending.length, 1);
+    console.log(
+      "PASS two closed-dashboard 30s checks, custom edit, delayed retry",
+    );
+    await edit("custom", 420);
     const now = async () => {
       const last = (await read()).success;
       await page.getByRole("button", { name: "立即运行" }).click();
@@ -307,8 +356,8 @@ const ext = path.resolve(__dirname, "../extension");
     await now();
     const second = await read();
     console.log("Retry", second.stats, await tracks());
-    assert.deepEqual(second.stats, { fresh: 1, retried: 1, added: 2 });
-    assert.deepEqual((await tracks()).cn, ["2", "3", "4", "5"]);
+    assert.deepEqual(second.stats, { fresh: 0, retried: 1, added: 1 });
+    assert.deepEqual((await tracks()).cn, ["2", "3", "5", "4"]);
     await now();
     assert.deepEqual((await read()).stats, { fresh: 0, retried: 0, added: 0 });
     await page.getByRole("button", { name: "暂停", exact: true }).click();
@@ -332,7 +381,7 @@ const ext = path.resolve(__dirname, "../extension");
     );
     assert.equal(await read(), undefined);
     await click("history");
-    assert.equal(await page.locator("#historyRows article").count(), 3);
+    assert.equal(await page.locator("#historyRows article").count(), 4);
     console.log(
       "PASS: real alarm with closed dashboard, retry, delta, deletion, idempotency, pause, resume, removal, backup",
     );

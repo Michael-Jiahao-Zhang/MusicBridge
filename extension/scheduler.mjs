@@ -21,13 +21,46 @@ export function nextDaily(time, now = Date.now()) {
   }
   return date.getTime();
 }
+// Absent or zero seconds preserves the local wall clock of older daily jobs.
+export function validInterval(seconds) {
+  return (
+    seconds === 0 ||
+    seconds === 30 ||
+    (Number.isInteger(seconds) &&
+      seconds >= 60 &&
+      seconds <= 86400 &&
+      seconds % 60 === 0)
+  );
+}
+export function nextCheck({ time, intervalSeconds = 0 }, now = Date.now()) {
+  if (!validInterval(intervalSeconds)) throw Error("interval");
+  return intervalSeconds ? now + intervalSeconds * 1000 : nextDaily(time, now);
+}
+export function reschedule(job, time, intervalSeconds = 0, now = Date.now()) {
+  if (!validTime(time) || !validInterval(intervalSeconds)) return false;
+  job.time = time;
+  job.intervalSeconds = intervalSeconds;
+  job.next = nextCheck(job, now);
+  job.failures = 0;
+  return true;
+}
+function defer(job, now) {
+  job.failures = Math.min(6, (job.failures || 0) + 1);
+  const minutes = job.intervalSeconds
+    ? Math.min(30, 2 ** (job.failures - 1))
+    : 30;
+  job.next = now + minutes * 60000;
+}
 export const jobsFrom = (value) => (Array.isArray(value) ? value : []);
 export async function listJobs() {
   return jobsFrom((await chrome.storage.local.get(storeKey))[storeKey]);
 }
 export const isJobUpdate = (changes) => Object.hasOwn(changes, storeKey);
 export const isAlarm = (name) => name === alarmName || name === safetyAlarm;
-const enabled = (job) => !job.paused && !job.blocked;
+const enabled = (job) =>
+  !job.paused &&
+  !job.blocked &&
+  validInterval(job.intervalSeconds === undefined ? 0 : job.intervalSeconds);
 export function due(jobs, now) {
   return jobs
     .filter((job) => enabled(job) && job.next <= now)
@@ -52,21 +85,32 @@ export function overlap(ends, jobs) {
     job.ends.some((e) => ends.some((other) => sameEnd(e, other))),
   );
 }
-export function newJob(ends, both, time, accounts, now = Date.now()) {
+export function newJob(
+  ends,
+  both,
+  time,
+  accounts,
+  now = Date.now(),
+  intervalSeconds = 0,
+) {
   const job = {
     id: crypto.randomUUID(),
     ends,
     both: !!both,
-    time,
-    next: nextDaily(time, now),
   };
+  if (!reschedule(job, time, intervalSeconds, now)) throw Error("schedule");
   if (!bind(job, accounts)) throw Error("unbound");
   return job;
 }
 export async function execute(
   job,
   save,
-  { connect = connectAccounts, run = syncDelta, clock = Date.now } = {},
+  {
+    connect = connectAccounts,
+    run = syncDelta,
+    clock = Date.now,
+    manual = false,
+  } = {},
 ) {
   if (!enabled(job)) return;
   // A worker stopped before POST can be restarted. Stopped during POST must
@@ -79,29 +123,35 @@ export async function execute(
   await save();
   try {
     const { accounts } = await connect();
-    const result = await run(job, accounts, async () => {
-      if (fenced) return;
-      fenced = true;
-      job.blocked = true;
-      job.status = "dailyWriting";
-      await save();
-    });
+    const result = await run(
+      job,
+      accounts,
+      async () => {
+        if (fenced) return;
+        fenced = true;
+        job.blocked = true;
+        job.status = "dailyWriting";
+        await save();
+      },
+      { now, manual },
+    );
     if (!result) {
       job.status = "dailyOffline";
-      job.next = clock() + 30 * 60000;
+      defer(job, clock());
     } else {
       job.status = "dailyDone";
       job.state = result.state;
       job.stats = result.stats;
       job.success = clock();
-      job.next = nextDaily(job.time, job.success);
+      job.failures = 0;
+      job.next = nextCheck(job, job.success);
       job.blocked = false;
     }
     await save();
   } catch {
     job.blocked = fenced;
     job.status = fenced ? "dailyVerify" : "dailyFailed";
-    job.next = clock() + 30 * 60000;
+    defer(job, clock());
     await save();
   }
 }
@@ -115,9 +165,14 @@ export async function arm(jobs, alarms = chrome.alarms, now = Date.now()) {
     await alarms.clear(safetyAlarm);
     return;
   }
-  const when = Math.max(now + 30000, Math.min(...active.map((j) => j.next)));
+  const target = Math.min(...active.map((j) => j.next));
+  const when = Math.max(now + 30000, target);
   const current = await alarms.get(alarmName);
-  if (!current || Math.abs(current.scheduledTime - when) > 1000)
+  if (
+    !current ||
+    current.scheduledTime < target - 1000 ||
+    current.scheduledTime > when + 1000
+  )
     await alarms.create(alarmName, { when });
   // Covers a service worker being evicted mid-read, or a lost one-shot alarm.
   if (!(await alarms.get(safetyAlarm)))
@@ -140,23 +195,32 @@ async function locked(command) {
     }
   }
   if (recovered) await save();
-  const { action, id, time } = command;
+  const { action, id, time, intervalSeconds = 0 } = command;
   const job = jobs.find((j) => j.id === id);
   try {
     if (action === "tick") {
       const ready = due(jobs, Date.now());
       if (ready.length) {
         await arm(jobs);
-        for (const pending of ready) await execute(pending, save);
+        // Share tab and playlist discovery across simultaneous pairs. Each
+        // write still rechecks both playlists through its bound tab.
+        let discovery;
+        for (const pending of ready)
+          await execute(pending, save, {
+            connect: () => (discovery ??= connectAccounts()),
+          });
       }
     } else if (action === "add") {
-      if (!validTime(time)) return "dailyTimeError";
+      if (!validTime(time) || !validInterval(intervalSeconds))
+        return "dailyTimeError";
       const ends = command.ends;
       if (overlap(ends, jobs)) return "dailyOverlap";
       const { accounts } = await connectAccounts();
       if (!bind({ ends, both: command.both }, accounts))
         return "dailyBindError";
-      jobs.push(newJob(ends, command.both, time, accounts));
+      jobs.push(
+        newJob(ends, command.both, time, accounts, Date.now(), intervalSeconds),
+      );
       await save();
     } else {
       if (!job) return "dailyChanged";
@@ -167,14 +231,13 @@ async function locked(command) {
         job.paused = false;
         job.blocked = false;
         job.status = "dailyResumed";
-        job.next = nextDaily(job.time);
+        job.failures = 0;
+        job.next = nextCheck(job);
       } else if (action === "time") {
-        if (!validTime(time)) return "dailyTimeError";
-        job.time = time;
-        job.next = nextDaily(time);
+        if (!reschedule(job, time, intervalSeconds)) return "dailyTimeError";
       } else if (action === "run") {
         if (!enabled(job)) return "dailyChanged";
-        await execute(job, save);
+        await execute(job, save, { manual: true });
         return job.status;
       } else return "dailyChanged";
       await save();

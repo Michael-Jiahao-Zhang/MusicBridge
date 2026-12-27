@@ -8,9 +8,9 @@ The extension runs locally. It uses your Apple Music web sessions and requires n
 
 ![Two-way preview for Night Drive, a fictional playlist in two regions](docs/preview-en.png)
 
-## First connection and upgrades in v0.7.0
+## First connection and upgrades
 
-Try the offline demo without signing in. Connect for one session to keep manual backups and pairs in memory until Chrome exits or the extension reloads. Choose local storage for persistent backups and optional daily sync. Verify pending writes before upgrading. Previous schedules pause until you select local storage and resume them individually.
+Try the offline demo without signing in. Connect for one session to keep manual backups and pairs in memory until Chrome exits or the extension reloads. Choose local storage for persistent backups and optional scheduled sync. Verify pending writes before upgrading. Upgrades from v0.7.0 preserve existing daily schedules and their state. If coming from an older release, select local storage and resume any paused schedules individually.
 
 Both modes can include Incognito playlist data. Closing an Incognito window alone does not erase it. Use **Data & privacy** to disconnect, switch modes or clear both stores. Switching leaves previous records in place. Resolve pending writes before clearing. Apple Music changes and exported files remain. References to persistent playlist history below apply to local mode.
 
@@ -27,20 +27,28 @@ Matching uses the source recording as the reference. Inspect artist, album, runt
 
 The top-right language menu switches between English and 简体中文 and remembers your choice. Chinese browser locales start in Simplified Chinese. Other locales start in English. The switch preserves selections and leaves song names, artist names and playlist names as Apple supplied them.
 
-## Daily sync and retries
+## Automatic sync and retries
 
-Daily sync is off by default. When upgrading, replace the files in the existing extension folder, then click **Reload** at `chrome://extensions`. This version adds the Chrome `alarms` permission and keeps the same Apple Music site access.
+Automatic sync is off by default. When upgrading, replace the files in the existing extension folder, then click **Reload** at `chrome://extensions`. No new permissions are needed in v0.8.0.
 
-1. Select two existing playlists. Check **Two-way merge** for both directions or leave it unchecked for A → B. Open **Daily sync**, choose a local time, then confirm **Enable daily sync**. Repeat for each separate pair. Each playlist can belong to one schedule.
+| Frequency | How it works |
+| --- | --- |
+| Every day | Runs at a local wall-clock time. Older daily schedules stay daily. |
+| Every 30 seconds | Near real-time polling. Chrome or Apple may delay a check. Higher traffic and battery use. |
+| Interval | Presets of 1, 5, 15, 30 or 60 minutes, or any whole number from 1 to 1440 minutes. |
+
+Intervals start after the previous check finishes. **Update schedule** changes the frequency and restarts the timer while retaining progress, direction and pause status. A 1440-minute interval is elapsed time, so choose Every day for a fixed local time. Interval jobs check additions each time but defer each unresolved song for at least 6 hours. **Run now** bypasses that wait. Daily jobs retry at each run. The extension polls both playlists and does not receive push notifications.
+
+1. Select two existing playlists. Check **Two-way merge** for both directions or leave it unchecked for A → B. Open **Automatic sync**, choose a time or interval, then confirm **Enable automatic sync**. Repeat for each separate pair. Each playlist can belong to one schedule.
 2. Choose **Run now** to start immediately or wait for the scheduled time. Enabling a schedule authorizes future additions without a preview. The first run compares the whole pair, including songs omitted in earlier manual previews.
 3. Later runs read both lists to detect changes. Only new source songs and unresolved songs still present in the source enter matching. Reordering or repeating an entry does not make it new. Removing a synced song on one side does not delete the other copy or trigger a refill from an unchanged source. Manual preview still compares everything.
 4. The retry queue lists songs by destination and reason. A run adds only playable matches supported by catalog ID, Apple equivalence or ISRC. Suggestions based on metadata alone require manual review. A song may remain unavailable indefinitely. Each write is backed up and verified. If a write cannot be confirmed, check Apple Music and **Backups and history** before resuming.
 
-Keep Chrome running with both Apple Music tabs signed in. The dashboard can be closed. [Chrome alarms](https://developer.chrome.com/docs/extensions/reference/api/alarms) may run late. An overdue schedule runs once on wake or restart. A missing session, renamed playlist or read failure defers the check for 30 minutes. Reconnect the original tabs or recreate a renamed pair.
+Keep Chrome running with both Apple Music tabs signed in. The dashboard can be closed. [Chrome alarms](https://developer.chrome.com/docs/extensions/reference/api/alarms) may run late. An overdue schedule runs once on wake or restart. A missing session, renamed playlist or read failure defers a daily check for 30 minutes. Interval schedules retry after 1, 2, 4, 8, 16 and then 30 minutes until recovery. Reconnect the original tabs or recreate a renamed pair.
 
 **Pause** keeps progress. **Remove schedule** clears the schedule, baseline and queue while leaving playlists and backups intact. Creating it again starts a full comparison. Schedules in `storage.local` include window types, regions, playlist names and IDs, track identifiers, retry metadata and run status. These persist in your Chrome profile even after closing Incognito windows.
 
-![Daily sync status and retry queue for a fictional playlist](docs/daily-en.png)
+![Automatic sync status and retry queue for a fictional playlist](docs/daily-en.png)
 
 ## Smart matching and batch sync
 

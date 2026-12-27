@@ -1,19 +1,15 @@
-## MusicBridge v0.7.0 · 隐私选择和商店上架准备
+## MusicBridge v0.8.0 · 自定义同步频率
 
-- 首次连接可选仅本次会话或允许本机保存。旧版计划暂停，选择本机保存后可逐一恢复。清除歌单数据不影响 Apple Music 或已导出文件。
-- 整理重复分别统计相同曲目、相同录音和待确认组，标明目录 ID、ISRC 或文字匹配依据。
-- 离线演示无需登录。版本选择显示源歌单信息和可用的录音编码。候选艺人不同会明确说明，搜索结果中录音编码冲突的版本留待手选。
-- 增加双语官网、隐私政策、商店素材和审核说明。尚未向 Google 送审，Apple 网页接入的公开分发许可仍待核实。
+- 每对歌单可选每天固定时间、每 30 秒检查，或每 1 至 1440 分钟检查。旧版的每日计划保持原频率。更改频率不清除已同步记录。
+- 间隔模式优先处理新增歌曲。未匹配歌曲至少间隔 6 小时重查，可点「立即运行」提前重试。断线时会逐步降低重试频率。
+- 接近实时模式依赖轮询，Chrome、休眠或 Apple 资料库延迟都可能影响实际时间。请保持 Chrome 和两个已登录的 Apple Music 网页开启。无新增权限。
 
-## Privacy choices and store preparation
+## Custom sync frequency
 
-- Choose session-only or persistent storage before connecting. Previous schedules pause until explicitly resumed in local mode. Clearing playlist data leaves Apple Music and exports intact.
-- Duplicate counts now separate identical catalog tracks, matching recordings and groups needing review.
-- Try the offline demo without signing in. Compare candidates with source metadata. Search no longer suggests a metadata-only match when recording codes conflict.
-- Includes a bilingual site, privacy policies and review materials. No Chrome Web Store submission or Apple integration approval is implied.
+- Set a daily time, 30-second polling or a custom 1–1440 minute interval per playlist pair. Existing daily schedules stay daily. Edits preserve sync progress.
+- Interval checks prioritize additions. Unresolved tracks wait at least 6 hours between automatic retries. Run now checks sooner. Connection failures back off automatically.
+- Keep Chrome running with both Apple Music tabs signed in. Polling can be delayed by Chrome, sleep or Apple library updates. No additional permissions.
 
-**MusicBridge-Chrome.zip** → 手动安装 / unpack and load the extension folder.
-**MusicBridge-WebStore.zip** → 商店专用 / root manifest, upload only after publisher review.
-**MusicBridge-Submission-Kit.zip** → 上架资料 / localized assets, store ZIP and reviewer guidance.
+Use **MusicBridge-Chrome.zip** for unpacked installation. The other two archives are for store preparation. No Chrome Web Store submission.
 
-[Website](https://michael-jiahao-zhang.github.io/MusicBridge/) · [中文官网](https://michael-jiahao-zhang.github.io/MusicBridge/zh.html) · [Privacy](https://michael-jiahao-zhang.github.io/MusicBridge/privacy.html) · [隐私政策](https://michael-jiahao-zhang.github.io/MusicBridge/privacy-zh.html)
+[Website](https://michael-jiahao-zhang.github.io/MusicBridge/) · [中文官网](https://michael-jiahao-zhang.github.io/MusicBridge/zh.html) · [Privacy](https://michael-jiahao-zhang.github.io/MusicBridge/privacy.html)

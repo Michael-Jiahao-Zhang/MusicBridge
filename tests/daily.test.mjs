@@ -9,6 +9,9 @@ import {
   execute,
   newJob,
   nextDaily,
+  nextCheck,
+  validInterval,
+  reschedule,
   overlap,
   validTime,
 } from "../extension/scheduler.mjs";
@@ -71,13 +74,15 @@ function fixture(left = [1, 2, 2], right = [2, 3], both = true) {
     set: (k, v) => pending.set(k, v),
     clear: (k) => pending.delete(k),
   };
-  const run = (j, ac, barrier) =>
-    syncDelta(j, ac, barrier, { wait, db, receipts });
+  const run = (j, ac, barrier, options) =>
+    syncDelta(j, ac, barrier, { wait, db, receipts, ...options });
   const saved = [];
-  const cycle = async () =>
+  const cycle = async (clock = Date.now, manual = false) =>
     execute(job, async () => saved.push(structuredClone(job)), {
       connect: async () => ({ accounts }),
       run,
+      clock,
+      manual,
     });
   return {
     a,
@@ -343,4 +348,98 @@ test("An unexpected edit during POST prevents a successful checkpoint", async ()
   assert.equal(f.job.state, undefined);
   await f.cycle();
   assert.equal(f.writes.length, 1);
+});
+
+test("Intervals validate boundaries and an old daily schedule keeps its wall time", () => {
+  for (const seconds of [0, 30, 60, 300, 420, 900, 1800, 3600, 86400])
+    assert.ok(validInterval(seconds));
+  for (const seconds of [null, "60", NaN, Infinity, 1, 15, 45, 90, -60, 86460])
+    assert.equal(validInterval(seconds), false);
+  const now = new Date(2026, 2, 6, 8, 59, 10).getTime();
+  const older = { time: "09:00" };
+  assert.equal(nextCheck(older, now), nextDaily(older.time, now));
+  assert.equal(nextCheck({ ...older, intervalSeconds: 30 }, now), now + 30000);
+  assert.throws(() => nextCheck({ ...older, intervalSeconds: 25 }, now));
+});
+test("Schedule edits preserve the baseline, direction, pause and uncertain-write barrier", () => {
+  const job = {
+    paused: true,
+    blocked: true,
+    state: [{ seen: ["c1"] }],
+    both: true,
+  };
+  const original = structuredClone(job);
+  assert.equal(reschedule(job, "09:00", 41, 100), false);
+  assert.deepEqual(job, original);
+  assert.ok(reschedule(job, "09:10", 420, 100));
+  assert.equal(job.next, 420100);
+  for (const key in original) assert.deepEqual(job[key], original[key]);
+  assert.deepEqual(due([job], Infinity), []);
+});
+test("Fast checks add new songs immediately but keep the pending queue on its own clock", async () => {
+  const f = fixture([1], [2]);
+  let now = 100000;
+  const clock = () => now;
+  f.unavailable.add("cn1");
+  f.job.intervalSeconds = 30;
+  await f.cycle(clock);
+  assert.equal(f.job.next, now + 30000);
+  assert.equal(f.job.state[0].pending[0].retryAfter, now + 21600000);
+  f.calls.length = 0;
+  now += 30000;
+  await f.cycle(clock);
+  assert.deepEqual(f.job.stats, { fresh: 0, added: 0, retried: 0 });
+  assert.equal(f.calls.length, 0);
+  f.unavailable.clear();
+  f.a.raw.push(song(3));
+  now += 30000;
+  await f.cycle(clock);
+  assert.deepEqual(f.job.stats, { fresh: 1, added: 1, retried: 0 });
+  assert.equal(f.job.state[0].pending.length, 1);
+  now = 100000 + 21600000;
+  await f.cycle(clock);
+  assert.deepEqual(f.job.stats, { fresh: 0, added: 1, retried: 1 });
+  assert.equal(f.job.state[0].pending.length, 0);
+  assert.deepEqual(f.writes, [
+    ["us", "2"],
+    ["cn", "3"],
+    ["cn", "1"],
+  ]);
+});
+test("Run now forces a pending retry and source deletions prune deferred items", async () => {
+  const f = fixture([1, 2], [], false);
+  f.job.intervalSeconds = 420;
+  f.unavailable.add("cn1");
+  f.unavailable.add("cn2");
+  await f.cycle();
+  f.a.raw.pop();
+  await f.cycle();
+  assert.equal(f.job.state[0].pending.length, 1);
+  f.unavailable.clear();
+  await f.cycle(Date.now, true);
+  assert.deepEqual(f.writes, [["cn", "1"]]);
+});
+test("Interval connection failures back off and a success resets the cadence", async () => {
+  const f = fixture([1], []);
+  f.job.intervalSeconds = 30;
+  const clock = () => 12345;
+  f.b.sf = "hk";
+  for (const n of [1, 2, 4, 8, 16, 30, 30]) {
+    await f.cycle(clock);
+    assert.equal(f.job.next, clock() + n * 60000);
+  }
+  f.b.sf = "cn";
+  await f.cycle(clock);
+  assert.equal(f.job.next, clock() + 30000);
+  assert.equal(f.job.failures, 0);
+});
+test("A worker waking near a deadline does not postpone the alarm", async () => {
+  let timers = new Map();
+  const api = {
+    get: (k) => timers.get(k),
+    create: (k, v) => timers.set(k, { scheduledTime: v.when }),
+  };
+  await arm([{ next: 32000 }], api, 0);
+  await arm([{ next: 32000 }], api, 29000);
+  assert.equal(timers.get(alarmName).scheduledTime, 32000);
 });

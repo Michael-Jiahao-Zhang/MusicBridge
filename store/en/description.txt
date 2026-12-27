@@ -5,9 +5,9 @@ See what each playlist is missing before you make a change. Append selected song
 Choose how to connect
 • Try a read-only offline demo with fictional tracks, without signing in.
 • For two live accounts, enable Allow in Incognito for MusicBridge and keep one Apple Music tab signed in per window type. You can also export a playlist snapshot and switch accounts.
-• Use session-only storage for manual sync or allow local storage for persistent backups and optional daily schedules. Closing an Incognito window alone does not erase its playlist data.
+• Use session-only storage for manual sync or allow local storage for persistent backups and optional schedules. Closing an Incognito window alone does not erase its playlist data.
 
-Daily sync is off by default. After the first comparison it checks new and unresolved songs. It adds only playable matches supported by catalog IDs, Apple equivalence or recording codes. Daily sync never deletes tracks. Keep Chrome running and both tabs signed in. Availability varies by region.
+Automatic sync is off by default. Choose a daily local time, a 30-second check or an interval of 1–1440 minutes. Checks can be delayed. Interval schedules retry unresolved songs at least 6 hours apart. Use Run now for an earlier retry. After the first comparison it checks new and unresolved songs. It adds only playable matches supported by catalog IDs, Apple equivalence or recording codes. Automatic sync never deletes tracks. Keep Chrome running and both tabs signed in. Availability varies by region.
 
 After you connect, MusicBridge accesses signed-in music.apple.com tabs, reads regions and playlist metadata, and sends search terms, song identifiers and authorized changes to Apple. Schedules can do this with the dashboard closed. Data & privacy lets you disconnect or clear local playlist data. No analytics, ads or developer server. Exports are your responsibility.
 
