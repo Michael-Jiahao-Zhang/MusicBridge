@@ -1,4 +1,5 @@
 import { connectAccounts } from "./connection.mjs";
+import { profile, restorePage, startLink } from "./profiles.mjs";
 import { bind, syncDelta } from "./delta.mjs";
 
 import {
@@ -202,13 +203,28 @@ async function locked(command) {
       const ready = due(jobs, Date.now());
       if (ready.length) {
         await arm(jobs);
+        const config = await profile();
+        if (config?.role === "peer") return "dailyOffline";
+        if (config) {
+          await startLink().catch(() => {});
+          await restorePage().catch(() => {});
+        }
         // Share tab and playlist discovery across simultaneous pairs. Each
         // write still rechecks both playlists through its bound tab.
         let discovery;
-        for (const pending of ready)
+        for (const pending of ready) {
           await execute(pending, save, {
             connect: () => (discovery ??= connectAccounts()),
           });
+          if (
+            config &&
+            pending.status === "dailyOffline" &&
+            pending.failures <= 3
+          ) {
+            pending.next = Date.now() + 60000;
+            await save();
+          }
+        }
       }
     } else if (action === "add") {
       if (!validTime(time) || !validInterval(intervalSeconds))

@@ -1,4 +1,5 @@
 // Choices apply to this Chrome profile, including any allowed Incognito tabs.
+export const profileKey = "musicbridge.profiles.v1";
 export const choiceKey = "musicbridge.retention.v1";
 export const scheduleKey = "musicbridge.daily.v1";
 export const writeLock = "musicbridge-write";
@@ -38,6 +39,7 @@ export async function pauseSchedules() {
 export async function setRetention(mode) {
   if (!["local", "session", ""].includes(mode)) throw Error("Invalid mode");
   if (mode !== "local" || !(await persistent())) await pauseSchedules();
+  if (mode !== "local") await chrome.storage.local.remove([profileKey]);
   await chrome.storage.session.set({ [choiceKey]: mode === "session" });
   await chrome.storage.local.set({ [choiceKey]: mode === "local" });
 }

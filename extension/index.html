@@ -65,6 +65,45 @@
         </div>
         <button id="refresh" class="outline" data-msg="refresh"></button>
       </div>
+      <details class="setup" id="profiles" hidden>
+        <summary>
+          <strong data-msg="persistentTitle"></strong>
+          <span id="linkRole"></span> <span role="status" id="linkState"></span>
+        </summary>
+        <div id="pairSetup">
+          <p data-msg="profileIntro"></p>
+          <small>Chrome ID · <code id="profileId"></code></small>
+          <div class="tools">
+            <button id="beMain" data-msg="beMain"></button>
+            <input
+              id="pairCode"
+              type="password"
+              maxlength="32"
+              autocomplete="off"
+              data-placeholder="pairCode"
+              data-aria-label="pairCode"
+            />
+            <button id="bePeer" data-msg="bePeer"></button>
+          </div>
+        </div>
+        <div id="linkActive" hidden>
+          <p data-msg="profileHelp"></p>
+          <div class="tools">
+            <button id="openPage" data-msg="openPage"></button>
+            <button id="showCode" data-msg="showCode"></button>
+            <input
+              id="linkCode"
+              readonly
+              hidden
+              autocomplete="off"
+              spellcheck="false"
+              data-aria-label="pairCode"
+            />
+            <button id="unlink" class="link" data-msg="unlink"></button>
+          </div>
+        </div>
+        <p id="linkError" role="alert"></p>
+      </details>
       <section class="setup" id="setup">
         <strong data-msg="setup"></strong>
         <p id="hint" data-msg="hint"></p>

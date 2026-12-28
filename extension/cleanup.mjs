@@ -258,6 +258,7 @@ export async function executeChanges(
   return removed;
 }
 export async function openEditor(account, pid) {
+  if (account.tab?.remote) throw Error(tr("localEditor"));
   if (!/^p\.[\w-]+$/.test(pid) || !/^[a-z]{2}$/.test(account.sf))
     throw Error(tr("wrongType"));
   const url =

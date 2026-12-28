@@ -1,15 +1,15 @@
-## MusicBridge v0.8.0 · 自定义同步频率
+## MusicBridge v0.9.0 · 双账号跨重启登录
 
-- 每对歌单可选每天固定时间、每 30 秒检查，或每 1 至 1440 分钟检查。旧版的每日计划保持原频率。更改频率不清除已同步记录。
-- 间隔模式优先处理新增歌曲。未匹配歌曲至少间隔 6 小时重查，可点「立即运行」提前重试。断线时会逐步降低重试频率。
-- 接近实时模式依赖轮询，Chrome、休眠或 Apple 资料库延迟都可能影响实际时间。请保持 Chrome 和两个已登录的 Apple Music 网页开启。无新增权限。
+- macOS 可将美区和国区分别登录在两份普通 Chrome 个人资料中。Chrome 恢复会话，扩展不读取 Apple 密码、Cookie 或令牌。
+- 可选本机连接程序和登录后启动。保留已有计划和增量进度，补跑过期检查。原有普通与无痕模式无需新授权。
+- 请在原目录更新，避免卸载。新资料首次需要登录，Apple 仍可要求重新认证。配对后由主端管理计划，跨资料不提供删除。
 
-## Custom sync frequency
+## Persistent profiles on macOS
 
-- Set a daily time, 30-second polling or a custom 1–1440 minute interval per playlist pair. Existing daily schedules stay daily. Edits preserve sync progress.
-- Interval checks prioritize additions. Unresolved tracks wait at least 6 hours between automatic retries. Run now checks sooner. Connection failures back off automatically.
-- Keep Chrome running with both Apple Music tabs signed in. Polling can be delayed by Chrome, sleep or Apple library updates. No additional permissions.
+- Optional local helper for a US primary and China companion in two regular Chrome profiles. Restore tabs on startup and optionally open both profiles after macOS login.
+- Existing schedules retain progress and catch up after reconnection. Regular and Incognito mode needs no new permissions.
+- Update in place. Initial sign-in and Apple verification may be required. The extension never reads Apple passwords, cookies or tokens. Cross-profile removals are unavailable.
 
-Use **MusicBridge-Chrome.zip** for unpacked installation. The other two archives are for store preparation. No Chrome Web Store submission.
+Download **MusicBridge-Chrome.zip** for the extension and optional Python helper. [安装与卸载 · Setup and removal](https://github.com/Michael-Jiahao-Zhang/MusicBridge/blob/v0.9.0/macos/README.md) · [Privacy](https://michael-jiahao-zhang.github.io/MusicBridge/privacy.html)
 
-[Website](https://michael-jiahao-zhang.github.io/MusicBridge/) · [中文官网](https://michael-jiahao-zhang.github.io/MusicBridge/zh.html) · [Privacy](https://michael-jiahao-zhang.github.io/MusicBridge/privacy.html)
+The other two archives are for store preparation. No Web Store submission.

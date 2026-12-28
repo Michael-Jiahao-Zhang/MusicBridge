@@ -30,6 +30,8 @@ test("Both translations cover every message and use the same placeholders", asyn
     "history",
     "schedule-ui",
     "privacy-ui",
+    "profiles",
+    "profile-ui",
     "connection",
   ]) {
     for (const [, key] of (await read(file + ".mjs")).matchAll(

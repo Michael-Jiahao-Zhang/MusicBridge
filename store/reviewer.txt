@@ -1,4 +1,4 @@
-MusicBridge v0.8.0 • Review instructions
+MusicBridge v0.9.0 • Review instructions
 
 1. Click the toolbar action. Select English if needed. On a fresh profile no connection is active. Choose Try offline demo without granting Incognito access. This uses packaged fictional data, no Apple requests or credentials.
 2. Expect 4 rows, 2 to add, 1 already present, 1 unmatched. Open the Echoes candidate. Willow Street is the source. Copper Bay is a different artist and was skipped. No sync button is available. Switch languages or export a local report.
@@ -7,5 +7,6 @@ MusicBridge v0.8.0 • Review instructions
 5. Full live tests need two authorized Apple Music libraries in separate regular and Incognito windows with MusicBridge allowed in Incognito. Sign in only at music.apple.com. Use disposable, editable playlists with different songs. Refresh accounts, select both playlists, enable Two-way merge, preview, review and confirm additions. Check both lists and Backups and history. A second preview should not offer verified additions again.
 6. In local storage mode, select a pair, open Automatic sync, choose a daily time or interval, enable and confirm. Run now or wait with both tabs open. Check status, pause and remove the schedule. Alerts can be delayed. Clear playlist data only after verifying writes. This does not undo Apple Music changes.
 7. Cleanup opens an Apple playlist and acts on its Remove from Playlist menu after confirmation. Test only on a disposable playlist with duplicate entries. No automatic cleanup runs.
+8. Optional macOS local profiles require Python 3.9+ and the helper distributed with the Chrome download. Follow macos/README.md in the repository. Only explicitly paired profiles request native messaging. Test with disposable playlists. Use the primary for schedules and unlink both profiles after testing.
 
 The demo never writes. Arrange any restricted test access privately via the dashboard.

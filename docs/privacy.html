@@ -23,7 +23,7 @@
     <main>
       <article class="copy">
         <div class="eyebrow">
-          MusicBridge &nbsp; / &nbsp; v0.8.0 &nbsp; · &nbsp; 2026-12-27
+          MusicBridge &nbsp; / &nbsp; v0.9.0 &nbsp; · &nbsp; 2026-12-28
         </div>
         <h1>Privacy policy</h1>
         <p>
@@ -31,6 +31,24 @@
           Michael-Jiahao-Zhang. It compares, syncs and manages your Apple Music
           playlists. The offline demo uses fictional data and makes no Apple
           Music requests.
+        </p>
+        <h2>Optional macOS profile link</h2>
+        <p>
+          Two regular Chrome profiles can keep separate Apple sign-ins. With
+          native messaging permission, the local helper authenticates the pair
+          and passes playlist metadata, catalog queries and creation or addition
+          requests through a local Unix socket in memory. It logs no messages.
+          Both profiles store their role and a private pairing code locally
+          until unlinked or disconnected. Anyone with access to the profile may
+          see the code. The primary stores backups and schedules. Each profile
+          reopens Apple Music on Chrome startup. An optional macOS login item
+          opens both profiles.
+          <a
+            href="https://github.com/Michael-Jiahao-Zhang/MusicBridge/tree/main/macos"
+            >Setup and removal</a
+          >
+          are separate from extension removal. Unlinking preserves website
+          sign-ins and existing schedules.
         </p>
         <h2>What the extension accesses</h2>
         <p>
@@ -72,12 +90,13 @@
         </p>
         <p>
           Save on this device keeps pairs, backups and operation records in this
-          Chrome profile, using local extension storage and IndexedDB.
-          Schedules can poll as often as every 30 seconds if selected. Separately enabled schedules keep window types, regions,
-          playlist names and IDs, track IDs, retry information and run status.
-          They access both signed-in tabs while the dashboard is closed. They
-          retry missing songs and add verified matches. Removing a schedule
-          clears its progress and queue. Backups stay until deleted.
+          Chrome profile, using local extension storage and IndexedDB. Schedules
+          can poll as often as every 30 seconds if selected. Separately enabled
+          schedules keep window types, regions, playlist names and IDs, track
+          IDs, retry information and run status. They access both signed-in tabs
+          while the dashboard is closed. They retry missing songs and add
+          verified matches. Removing a schedule clears its progress and queue.
+          Backups stay until deleted.
         </p>
         <p>
           Both modes can include Incognito data. Closing an Incognito window
@@ -93,10 +112,10 @@
           selected mode. Data &amp; privacy → Clear playlist data removes both
           modes’ backups, pairs, schedules and retries and disconnects the
           dashboard. Verify outstanding writes before clearing. Use Help for
-          unresolved batch receipts and Automatic sync for held schedules. Removing
-          the extension deletes its local storage. None of these actions
-          reverses Apple Music changes or deletes exported files. Manage those
-          files yourself.
+          unresolved batch receipts and Automatic sync for held schedules.
+          Removing the extension deletes its local storage. None of these
+          actions reverses Apple Music changes or deletes exported files. Manage
+          those files yourself.
         </p>
         <h2>Website and support</h2>
         <p>

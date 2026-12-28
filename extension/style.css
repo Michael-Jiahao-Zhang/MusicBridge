@@ -687,3 +687,27 @@ body[data-mode=""] main > :not(#privacyPanel, #result, #msg, footer) {
   font-size: 13px;
   color: var(--muted);
 }
+#profiles {
+  border-radius: 16px;
+  border: 1px solid #d4e6db;
+}
+#profiles summary {
+  cursor: pointer;
+}
+#profiles #linkState,
+#linkRole {
+  font-size: 13px;
+}
+#linkCode {
+  width: min(100%, 36ch);
+  font: 13px monospace;
+}
+#linkError {
+  color: #9e2c27;
+}
+#linkError:empty {
+  display: none;
+}
+.linkedPeer main > :not(#profiles, #privacyPanel, .heading, #msg, footer) {
+  display: none;
+}

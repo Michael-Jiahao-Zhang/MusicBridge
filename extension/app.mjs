@@ -1,4 +1,5 @@
 import { retention, dataStore, clearReceipts } from "./privacy.mjs";
+import { setupProfiles } from "./profile-ui.mjs";
 import { privacyUI } from "./privacy-ui.mjs";
 import { sampleCatalog } from "./demo.mjs";
 import { setupDaily } from "./schedule-ui.mjs";
@@ -59,9 +60,11 @@ const label = (a) =>
   " · " +
   (a.snapshot
     ? tr("snapshot")
-    : a.tab.incognito
-      ? tr("private")
-      : tr("regular"));
+    : a.tab.remote
+      ? tr("secondProfile")
+      : a.tab.incognito
+        ? tr("private")
+        : tr("regular"));
 const account = (id) => accounts.find((a) => a.key === $(id).value);
 const selected = (side, id) =>
   account(side)?.lists.find((p) => p.id === $(id).value);
@@ -80,6 +83,7 @@ let states = labels();
 let cleanPlan;
 const mode = await retention();
 const privacyText = privacyUI($, mode);
+const profileRole = await setupProfiles($, mode);
 let saved = mode ? (await (await dataStore()).get("pairs")).pairs || [] : [];
 let pairRows = [],
   batchMode = false;
@@ -125,7 +129,7 @@ function controls() {
   $("pair").disabled = !left || !right || !!a?.snapshot;
   $("pair").textContent = tr(pinned() ? "forgetPair" : "savePair");
   $("batch").disabled = !b || !!a?.snapshot;
-  $("organize").disabled = !left?.editable || !!a?.snapshot;
+  $("organize").disabled = !left?.editable || !!a?.snapshot || !!a?.tab?.remote;
   $("save").disabled = !left || !!a?.snapshot;
   $("swap").disabled = !a || !b || a.snapshot;
   $("name").hidden = !b || !!right;
@@ -228,7 +232,7 @@ async function refresh(prefer) {
     prefer ? undefined : oldRight || undefined,
   );
   const allowed = await chrome.extension.isAllowedIncognitoAccess();
-  $("setup").hidden = count === 2 && !snapshot;
+  $("setup").hidden = !!profileRole || (count === 2 && !snapshot);
   showHint(count, allowed);
   status(
     errors.length && count < 2 ? errors.join(" ") : "",
@@ -926,6 +930,7 @@ const daily = setupDaily({
     both: $("both").checked,
   }),
 });
+if (profileRole === "peer") document.body.classList.add("linkedPeer");
 if (mode) task(() => refresh());
 else controls();
 

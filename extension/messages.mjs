@@ -1,5 +1,56 @@
 // Each entry pairs Simplified Chinese with English. Placeholders hold user data.
 export const messages = {
+  persistentTitle: ["跨重启登录 · macOS", "Persistent profiles · macOS"],
+  profileIntro: [
+    "在两份 Chrome 个人资料中加载同一目录的扩展。先按 README 安装本机连接程序。美区主端生成配对码，国区副端输入一次。启用后启动 Chrome 会恢复 Apple Music 标签页，主端可读取副端歌单、创建歌单和追加歌曲。登录凭据留在各自的浏览器中。",
+    "Load the same extension folder in two Chrome profiles. Install the local helper as described in the README. Generate a code in the US profile and enter it in the China profile. Chrome startup restores Apple Music tabs. The primary can read playlists, create playlists and append tracks in the linked profile. Each browser keeps its own sign-in.",
+  ],
+  linkMain: [" · 美区主端", " · US primary"],
+  linkPeer: [" · 国区副端", " · China companion"],
+  beMain: ["设为美区主端", "Set up US primary"],
+  bePeer: ["连接为国区副端", "Link China companion"],
+  pairCode: ["本机配对码", "Local pairing code"],
+  badPairCode: [
+    "请输入主端的 32 位配对码。",
+    "Enter the 32-character code from the primary.",
+  ],
+  secondProfile: ["第二份个人资料", "Second profile"],
+  profileHelp: [
+    "主端管理计划。两边都需登录 Apple Music。仅在本机另一份个人资料中输入配对码，勿公开。断开后恢复普通与无痕窗口模式，保留原计划。",
+    "Manage schedules in the primary. Sign in to Apple Music on both sides. Keep the pairing code private and only enter it in the second local profile. Unlinking restores regular and Incognito mode and keeps existing schedules.",
+  ],
+  openPage: ["恢复本端 Apple Music 网页", "Reopen local Apple Music tab"],
+  showCode: ["显示或隐藏配对码", "Show or hide pairing code"],
+  unlink: ["断开本端配对", "Unlink this profile"],
+  linkPermission: [
+    "需授权本机通信。请断开后重新配对并允许授权。",
+    "Native messaging permission is required. Unlink and pair again to grant access.",
+  ],
+  linkOnline: [" · 本机已连通", " · Local link online"],
+  linkWaiting: [
+    " · 等待另一端，请核对配对码",
+    " · Waiting for the other profile. Check the code.",
+  ],
+  linkUnavailable: [
+    " · 未连接，请检查本机程序和扩展 ID",
+    " · Offline. Check the helper installation and extension ID.",
+  ],
+  linkMissing: [
+    "请在第二份个人资料中打开 Apple Music 并登录国区，再刷新连接。",
+    "Open Apple Music in the second profile, sign in to China and refresh accounts.",
+  ],
+  linkRefresh: [
+    "设置已更改，请刷新页面。",
+    "Settings changed. Reload this page.",
+  ],
+  peerJobs: [
+    "此个人资料已有计划，请用空白个人资料作为副端。",
+    "This profile already has schedules. Use a fresh companion profile.",
+  ],
+  localEditor: [
+    "跨个人资料不支持删除操作。请在歌单所在的个人资料中手动整理。",
+    "Removal is unavailable across profiles. Review this playlist in its own profile.",
+  ],
   privacy: ["数据与隐私", "Data & privacy"],
   privacyTitle: [
     "选择如何连接 Apple Music",
@@ -64,8 +115,8 @@ export const messages = {
 
   daily: ["自动同步", "Automatic sync"],
   dailyHelp: [
-    "按本机时间运行。保持 Chrome 运行，普通和无痕窗口各登录一个 Apple Music 账号并保留网页。无需打开插件面板。错过时间会补跑一次。",
-    "Runs on local time. Keep Chrome running with both Apple Music tabs signed in, one regular and one Incognito. The dashboard can be closed. Missed runs catch up once.",
+    "按本机时间运行。保持 Chrome 运行，在两个窗口或两份已配对的个人资料中分别登录 Apple Music。无需打开插件面板。错过时间会补跑一次。",
+    "Runs on local time. Keep Chrome running with both Apple Music tabs signed in, using paired profiles or regular and Incognito windows. The dashboard can be closed. Missed runs catch up once.",
   ],
   frequency: ["同步频率", "Frequency"],
   nearLive: ["每 30 秒 · 接近实时", "Every 30 seconds · Near real-time"],

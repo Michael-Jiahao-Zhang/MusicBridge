@@ -59,6 +59,7 @@ if os.environ.get("GITHUB_REF_TYPE") == "tag":
     check(os.environ["GITHUB_REF_NAME"] == "v" + version, "Wrong release tag")
 check(manifest["manifest_version"] == 3 and
       sorted(manifest["permissions"]) == ["alarms", "scripting", "storage"] and
+      manifest.get("optional_permissions") == ["nativeMessaging"] and
       manifest["host_permissions"] == ["https://music.apple.com/*"], "Review permissions")
 for loc, folder in (("en", "en"), ("zh_CN", "zh-CN")):
     strings = json.loads((ext / "_locales" / loc / "messages.json").read_text())
@@ -77,7 +78,10 @@ license_text = (root / "LICENSE").read_bytes()
 check("manifest.json" in files and "index.html" in files and
       manifest["background"]["service_worker"] in files, "Missing extension entry")
 write("MusicBridge-Chrome.zip", {"extension/" + k: v for k, v in files.items()} |
-      {"LICENSE": license_text})
+      {"LICENSE": license_text} | {
+          "macos/" + name: (root / "macos" / name).read_bytes()
+          for name in ("README.md", "relay.py", "setup.py")
+      })
 upload = write("MusicBridge-WebStore.zip", files | {"LICENSE": license_text})
 kit = collect(store, {".png", ".md", ".txt"})
 write("MusicBridge-Submission-Kit.zip", kit | {

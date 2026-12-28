@@ -10,11 +10,15 @@ The extension runs locally. It uses your Apple Music web sessions and requires n
 
 ## First connection and upgrades
 
-Try the offline demo without signing in. Connect for one session to keep manual backups and pairs in memory until Chrome exits or the extension reloads. Choose local storage for persistent backups and optional scheduled sync. Verify pending writes before upgrading. Upgrades from v0.7.0 preserve existing daily schedules and their state. If coming from an older release, select local storage and resume any paused schedules individually.
+Try the offline demo without signing in. Connect for one session to keep manual backups and pairs in memory until Chrome exits or the extension reloads. Choose local storage for persistent backups and optional scheduled sync. Verify pending writes before upgrading. Upgrades from v0.7.0 or v0.8.0 preserve existing daily schedules and their state. If coming from an older release, select local storage and resume any paused schedules individually.
 
 Both modes can include Incognito playlist data. Closing an Incognito window alone does not erase it. Use **Data & privacy** to disconnect, switch modes or clear both stores. Switching leaves previous records in place. Resolve pending writes before clearing. Apple Music changes and exported files remain. References to persistent playlist history below apply to local mode.
 
 Matching uses the source recording as the reference. Inspect artist, album, runtime and available ISRC and catalog ID when choosing a version. A different candidate artist is flagged. Metadata search leaves conflicting ISRCs for manual review even when titles and artists match.
+
+## Keep both sign-ins after restart
+
+On macOS, [pair two regular Chrome profiles](macos/README.md#english) to restore Apple Music tabs on startup. The optional helper uses native messaging and Python 3.9+. You can also open both profiles after macOS login. Apple may require verification. Use the steps below for the original setup without a helper.
 
 ## Quick start
 
@@ -29,7 +33,7 @@ The top-right language menu switches between English and 简体中文 and rememb
 
 ## Automatic sync and retries
 
-Automatic sync is off by default. When upgrading, replace the files in the existing extension folder, then click **Reload** at `chrome://extensions`. No new permissions are needed in v0.8.0.
+Automatic sync is off by default. When upgrading, replace the files in the existing extension folder, then click **Reload** at `chrome://extensions`. Only the optional two-profile mode requests native messaging in v0.9.0.
 
 | Frequency | How it works |
 | --- | --- |
